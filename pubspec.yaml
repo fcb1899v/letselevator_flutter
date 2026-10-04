@@ -24,6 +24,7 @@ dependencies:
   firebase_analytics: 12.5.0
   # App Icon
   cupertino_icons: ^2.0.0
+  flutter_svg: ^2.3.0
   flutter_launcher_icons: ^0.14.4
   # HyperLink
   path: ^1.9.1

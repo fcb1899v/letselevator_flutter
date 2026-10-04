@@ -1,9 +1,9 @@
 // Draws the purchase surfaces at iPad Air 11-inch size in both orientations, failing on any overflow.
 // iPadOS ignores the portrait lock while multitasking; bundled fonts are loaded.
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:letselevator/constant.dart';
@@ -114,7 +114,9 @@ void main() {
         await _pump(tester, size, const Locale('en'), "\$3.99", SettingsPage(initialTab: tab));
         expect(tester.takeException(), isNull);
         // Control: the lock screens were drawn, not a loading page
-        expect(find.byIcon(CupertinoIcons.lock_fill), findsWidgets);
+        expect(find.byKey(const Key('settingsPadlock')), findsWidgets);
+        final padlock = tester.widget<SvgPicture>(find.byKey(const Key('settingsPadlock')).first);
+        expect(tester.getSize(find.byKey(const Key('settingsPadlock')).first).height, closeTo(padlock.height!, 0.01));
       });
     }
   }

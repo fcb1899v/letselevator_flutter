@@ -4,6 +4,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +22,18 @@ import 'menu.dart';
 import 'plan_provider.dart';
 import 'premium_page.dart';
 import 'purchase_manager.dart';
+
+/// The star padlock in a [size] square, its shape matching the glyph height of CupertinoIcons.lock_fill.
+Widget padlockIcon(double size) => SizedBox(
+  width: size,
+  height: size,
+  child: Center(
+    child: SvgPicture.asset(padlockStar,
+      key: const Key('settingsPadlock'),
+      height: size * padlockGlyphHeightRatio * padlockOutlineScale,
+    ),
+  ),
+);
 
 class SettingsPage extends HookConsumerWidget {
   /// initialTab: a rewarded ad rebuilds this page, and landing back on the
@@ -574,8 +587,7 @@ class SettingsWidget {
   );
 
   // Lock icon for premium features
-  Icon lockIcon(double size) =>
-      Icon(CupertinoIcons.lock_fill, color: lampColor, size: size,);
+  Widget lockIcon(double size) => padlockIcon(size);
 
   // --- AppBar Component ---
   // Settings header with animated back button
