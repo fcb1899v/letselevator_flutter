@@ -1,5 +1,6 @@
 // PurchaseManager: the one-off premium unlock, also earned free by a rewarded ad or a best score of 100.
-// The SDK never starts at launch: main() reads premiumKey, Restore fixes it.
+// The SDK never starts in the launch path: main() reads premiumKey.
+// A premium launch checks RevenueCat after the splash and resets the key on a refund.
 
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -81,6 +82,27 @@ class PurchaseManager {
   /// Whether the customer holds the active premium entitlement. Purchase and restore both read it
   static bool isPremiumIn(CustomerInfo info) =>
     info.entitlements.active[premiumEntitlementID]?.isActive ?? false;
+
+  /// Asks RevenueCat for the customer. Tests replace it.
+  @visibleForTesting
+  static Future<CustomerInfo> Function() customerInfoSource = _fetchCustomerInfo;
+
+  static Future<CustomerInfo> _fetchCustomerInfo() async {
+    if (!await _ensureConfigured()) throw const StoreUnavailableException("configure");
+    return Purchases.getCustomerInfo();
+  }
+
+  /// Resets a stored purchase RevenueCat no longer grants (a refund); an unreachable RevenueCat keeps it.
+  static Future<void> dropRevokedPremium(bool isPremium, Future<void> Function() reset) async {
+    if (!isPremium) return;
+    try {
+      final granted = isPremiumIn(await customerInfoSource());
+      "premium check: $granted".debugPrint();
+      if (!granted) await reset();
+    } catch (e) {
+      "Premium check failed, the stored value stays: $e".debugPrint();
+    }
+  }
 
   /// Fetches the localized price of the premium package for display
   ///

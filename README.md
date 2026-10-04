@@ -194,6 +194,7 @@ packages/
 
 A single non-consumable purchase, sold through RevenueCat.
 The app checks the entitlement `letselevator_premium` (`premiumEntitlementID` in `lib/constant.dart`), which must match the RevenueCat dashboard.
+A premium launch re-checks the entitlement with RevenueCat after the splash and removes the unlock when it is gone (a refund); an unreachable RevenueCat keeps it.
 
 - Removes the banner ad and opens every lock at once
 - Reached from the PREMIUM tile in the menu, and from any padlock in settings.

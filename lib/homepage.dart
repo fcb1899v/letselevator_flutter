@@ -124,6 +124,14 @@ class HomePage extends HookConsumerWidget {
       if (context.mounted) ref.read(planProvider.notifier).setPrice(PurchaseManager.knownPrice ?? "");
     }
 
+    // Premium launch: check RevenueCat after the splash, so a refund removes the unlock
+    Future<void> verifyPremium() async {
+      await Future.delayed(pricePrefetchDelay);
+      if (!context.mounted) return;
+      final plan = ref.read(planProvider.notifier);
+      await PurchaseManager.dropRevokedPremium(ref.read(planProvider).isPremium, () => plan.setCurrentPlan(false));
+    }
+
     // --- Lifecycle Management ---
     // Initialize app on first build
     useEffect(() {
@@ -136,6 +144,7 @@ class HomePage extends HookConsumerWidget {
         unawaited(warmUpSound());
         unawaited(syncGames());
         unawaited(prefetchPrice());
+        unawaited(verifyPremium());
       });
       return null;
     }, []);
