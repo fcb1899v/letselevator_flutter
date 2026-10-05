@@ -8,11 +8,32 @@ import 'extension.dart';
 import 'main.dart';
 import 'constant.dart';
 import 'plan_provider.dart';
+import 'analytics_manager.dart';
+
+// Shared one-shot start of the Mobile Ads SDK: main() starts it, and the banner waits on the same future.
+// Dropped on failure so a later request can retry; returns null, never throws.
+Future<InitializationStatus?>? _mobileAdsInitialization;
+
+Future<InitializationStatus?> initializeMobileAds() =>
+  _mobileAdsInitialization ??= _startMobileAds();
+
+Future<InitializationStatus?> _startMobileAds() async {
+  try {
+    return await MobileAds.instance.initialize();
+  } catch (e) {
+    _mobileAdsInitialization = null;
+    "MobileAds initialize failed: $e".debugPrint();
+    return null;
+  }
+}
 
 // ===== AdBannerWidget: bottom anchored banner =====
 // No npa flag on the request: whether it must be non personalized is the SDK's call
 class AdBannerWidget extends HookConsumerWidget {
-  const AdBannerWidget({super.key});
+  const AdBannerWidget({super.key, required this.placement});
+
+  // The screen hosting this banner, sent with the load and impression events.
+  final String placement;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,9 +43,13 @@ class AdBannerWidget extends HookConsumerWidget {
     final adLoaded = useState(false);
     final retryAttempt = useRef(0);
     final bannerAd = useState<BannerAd?>(null);
-    // Inline adaptive: Google picks a height under inlineBannerMaxHeight; the slot keeps the ceiling.
-    // Ref, not state: callbacks can land after dispose.
+    // Refs, not state: callbacks can land after dispose.
+    final isLoadingAd = useRef(false);
     final isAdRequested = useRef(false);
+    // Inline adaptive: Google picks a height under the cap below; the row keeps inlineBannerMaxHeight.
+    // The cap follows the screen height and never exceeds the row.
+    int adMaxHeight() => math.min(context.admobHeight(), inlineBannerMaxHeight.toDouble()).truncate();
+    final adHeight = useState(adMaxHeight().toDouble());
     // final testIdentifiers = ['2793ca2a-5956-45a2-96c0-16fafddc1a15'];
 
     // Resolved in constant.dart so this placement and the rewarded one cannot drift apart.
@@ -33,9 +58,19 @@ class AdBannerWidget extends HookConsumerWidget {
 
     // slotWidth comes from LayoutBuilder: the slot's real width once the menu button takes its share.
     Future<void> loadAdBanner(int slotWidth) async {
+      // Callers wait on consent or a retry timer, so the screen may already be gone.
+      if (!context.mounted) return;
+      // Re-read the plan, because isPremium was captured at build time.
+      // A premium user must never get a request, since nothing would dispose that BannerAd.
+      if (ref.read(planProvider).isPremium) return;
+      // A pending retry and a fresh consent callback can both land here.
+      // A second BannerAd would orphan the first.
+      if (isLoadingAd.value) return;
+      isLoadingAd.value = true;
+      final maxHeight = adMaxHeight();
       // Inline adaptive reports height 0 here; only getPlatformAdSize knows what was served.
       // Large anchored pins height to width / 3.2 with no cap: too tall for this row.
-      final size = AdSize.getInlineAdaptiveBannerAdSize(slotWidth, inlineBannerMaxHeight);
+      final size = AdSize.getInlineAdaptiveBannerAdSize(slotWidth, maxHeight);
       final adBanner = BannerAd(
         adUnitId: bannerUnitId(),
         size: size,
@@ -43,19 +78,26 @@ class AdBannerWidget extends HookConsumerWidget {
         listener: BannerAdListener(
           onAdLoaded: (Ad ad) async {
             'Ad: $ad loaded.'.debugPrint();
-            if (kDebugMode) {
-              // The slot is the ceiling regardless; this only reports how much of it the creative filled.
-              // The demo unit often serves a short creative.
-              final served = await (ad as BannerAd).getPlatformAdSize();
-              'AdSize served: ${served?.width} x ${served?.height} (slot: $slotWidth, cap: $inlineBannerMaxHeight)'.debugPrint();
-            }
-            // That debug await can land after unmount, where the write below asserts on a disposed notifier.
+            isLoadingAd.value = false;
+            AnalyticsManager.bannerLoaded(placement, slotWidth);
+            // A callback after unmount must not write state: a disposed notifier asserts.
             if (!context.mounted) return;
+            // Mount the AdWidget first, because awaiting the size call delays the impression.
             adLoaded.value = true;
+            // Then fit the ad to the size the server returned; the request caps the height, so it only shrinks.
+            final served = await (ad as BannerAd).getPlatformAdSize();
+            'AdSize served: ${served?.width} x ${served?.height} (slot: $slotWidth, cap: $maxHeight)'.debugPrint();
+            // That await can land after unmount, where a write asserts on a disposed notifier.
+            if (!context.mounted) return;
+            if (served != null) adHeight.value = served.height.toDouble();
           },
+          onAdImpression: (Ad ad) => AnalyticsManager.bannerImpression(placement, slotWidth),
           /// Retries with exponential backoff, capped attempts.
           onAdFailedToLoad: (ad, error) {
             'Ad: $ad failed to load: $error'.debugPrint();
+            isLoadingAd.value = false;
+            // A failed auto refresh reports here too while the SDK keeps refreshing.
+            // So an ad that already reached the screen is left alone.
             if (adLoaded.value) return;
             ad.dispose();
             retryAttempt.value += 1;
@@ -65,15 +107,27 @@ class AdBannerWidget extends HookConsumerWidget {
               bannerRetryMaxSec,
             );
             Future.delayed(Duration(seconds: backoffSec), () {
-              // Premium can flip true during the wait; the retry path bypasses requestAdIfAllowed's guard.
+              // loadAdBanner re-checks the plan, since premium can flip during the wait.
               if (adLoaded.value || !context.mounted) return;
-              if (ref.read(planProvider).isPremium) return;
               loadAdBanner(slotWidth);
             });
           },
         ),
       );
-      await adBanner.load();
+      try {
+        await adBanner.load();
+      } catch (e) {
+        // The callbacks never fire for a failed call, so release the claim here.
+        'Banner load threw: $e'.debugPrint();
+        isLoadingAd.value = false;
+        adBanner.dispose();
+        return;
+      }
+      // Unmounted during the await: the cleanup ran before this ad was stored, so release it here.
+      if (!context.mounted) {
+        adBanner.dispose();
+        return;
+      }
       bannerAd.value = adBanner;
     }
 
@@ -89,6 +143,11 @@ class AdBannerWidget extends HookConsumerWidget {
       // Whoever resumes second sees the flag, and no second BannerAd is created.
       if (isAdRequested.value) return;
       isAdRequested.value = true;
+      if (await initializeMobileAds() == null) {
+        // Release the claim, or this slot stays empty for the rest of the screen's life.
+        isAdRequested.value = false;
+        return;
+      }
       await loadAdBanner(slotWidth);
     }
 
@@ -101,6 +160,8 @@ class AdBannerWidget extends HookConsumerWidget {
       if (!hasWidth.value) return null;
       if (isPremium) return null;
       final slotWidth = slotWidthRef.value;
+      // Last session's consent is on the device, so this runs alongside the update below.
+      requestAdIfAllowed(slotWidth);
       ConsentInformation.instance.requestConsentInfoUpdate(ConsentRequestParameters(
         // consentDebugSettings: ConsentDebugSettings(
         //   debugGeography: DebugGeography.debugGeographyEea,
@@ -140,13 +201,21 @@ class AdBannerWidget extends HookConsumerWidget {
       if (kDebugMode) {
         'AdWidget gate: adLoaded=${adLoaded.value} bannerAd=${bannerAd.value != null}'.debugPrint();
       }
-      // The ceiling, not the served height, or a shorter creative would shift the layout above this row.
+      // The row keeps the ceiling, or a shorter creative would shift the layout above it.
+      // The ad itself takes the height the server returned, centred in the row.
       return SizedBox(
         width: double.infinity,
         height: inlineBannerMaxHeight.toDouble(),
         // bannerAd is assigned after load returns, so onAdLoaded can fire first
         child: (adLoaded.value && bannerAd.value != null && !isTest)
-            ? AdWidget(ad: bannerAd.value!)
+            ? Align(
+                alignment: Alignment.center,
+                child: SizedBox(
+                  width: double.infinity,
+                  height: adHeight.value,
+                  child: AdWidget(ad: bannerAd.value!),
+                ),
+              )
             : null,
       );
     });

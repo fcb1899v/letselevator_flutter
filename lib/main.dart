@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,6 +15,7 @@ import 'firebase_options.dart';
 import 'games_manager.dart';
 import 'constant.dart';
 import 'extension.dart';
+import 'admob_banner.dart';
 import 'homepage.dart';
 import 'buttons.dart';
 import 'plan_provider.dart';
@@ -192,7 +192,7 @@ Future<void> main() async {
   );
   // --- Mobile Ads Initialization ---
   // Initialize Google Mobile Ads for monetization
-  await MobileAds.instance.initialize();
+  await initializeMobileAds();
   // --- Privacy Configuration --- no ATT call here: on iOS the UMP form raises the system ATT prompt itself.
   // Asking again showed a second explainer.
 }

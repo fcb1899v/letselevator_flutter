@@ -1,5 +1,6 @@
 // AnalyticsManager: the purchase funnel, locked feature -> offer -> started -> purchased.
-// Event AND parameter names match NEO exactly; renaming one here splits the funnel in two.
+// Funnel event and parameter names match NEO exactly; renaming one here splits the funnel in two.
+// The banner events below exist only in this app.
 
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'extension.dart';
@@ -19,6 +20,16 @@ class AnalyticsManager {
       "Analytics error: $name: $e".debugPrint();
     }
   }
+
+  // --- Banner Events ---
+
+  /// Log that a banner ad finished loading, for the show rate by screen and slot width
+  static Future<void> bannerLoaded(String placement, int slotWidth) =>
+      _log("banner_loaded", {"placement": placement, "slot_width": slotWidth});
+
+  /// Log that a banner ad counted an impression
+  static Future<void> bannerImpression(String placement, int slotWidth) =>
+      _log("banner_impression", {"placement": placement, "slot_width": slotWidth});
 
   // --- Unlock Funnel Events ---
 

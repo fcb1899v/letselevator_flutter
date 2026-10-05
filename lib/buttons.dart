@@ -350,6 +350,7 @@ class ButtonsPage extends HookConsumerWidget {
           if (isMenu) const MenuPage(isHome: false),
           // Ad banner with menu toggle functionality
           common.commonAdBanner(
+            placement: 'buttons',
             image: isMenu.buttonChanBackGround(),
             onTap: () async => ref.read(isMenuProvider.notifier).update(await isMenu.pressedMenu()),
             isPremium: isPremium,

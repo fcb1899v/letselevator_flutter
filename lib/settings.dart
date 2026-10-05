@@ -546,6 +546,7 @@ class SettingsPage extends HookConsumerWidget {
           if (isMenu) const MenuPage(isHome: true),
           // Ad banner with menu toggle functionality
           common.commonAdBanner(
+            placement: 'settings',
             image: isMenu.buttonChanBackGround(),
             onTap: pressedBack,
             isPremium: isPremium,

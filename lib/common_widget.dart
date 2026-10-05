@@ -44,6 +44,7 @@ class CommonWidget {
   /// otherwise sit under the system navigation. The button is the only way into
   /// the menu, so it is lifted clear of it
   Widget commonAdBanner({
+    required String placement,
     required String image,
     required void Function() onTap,
     required bool isPremium,
@@ -60,7 +61,7 @@ class CommonWidget {
       children: [
         // Expanded gives the banner the width left after the menu button.
         // So the ad size is derived from the layout, not a hardcoded inset.
-        const Expanded(child: AdBannerWidget()),
+        Expanded(child: AdBannerWidget(placement: placement)),
         // Menu button: horizontal padding only, so it stays off the banner and the screen edge.
         // Vertical padding would undo the top alignment above.
         Padding(
