@@ -200,6 +200,10 @@ class SettingsPage extends HookConsumerWidget {
     useEffect(() {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await initState();
+        // On each settings visit, unlock a purchase the store already holds (new device); never in the launch path
+        if (!context.mounted) return;
+        final plan = ref.read(planProvider.notifier);
+        await PurchaseManager.restoreOwnedPremium(ref.read(planProvider).isPremium, () => plan.setCurrentPlan(true));
         // Reuses the home screen's prefetch, or joins it. The price decides whether to show the offer
         if (!context.mounted || ref.read(planProvider).isPremium) return;
         final price = await PurchaseManager.loadPrice();
