@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'common_widget.dart';
 import 'constant.dart';
 import 'extension.dart';
+import 'settings.dart' show padlockIcon;
 
 // Every string uses the platform font, since context.font() gives Korean a display face.
 // That breaks the one-plain-font rule; the PREMIUM board keeps letsgo, its own alphabet.
@@ -180,10 +181,7 @@ class PremiumPage extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.lock_open,
-            color: lampColor,
-            size: context.premiumBuyFontSize(),
-          ),
+          padlockIcon(context.premiumBuyFontSize()),
           SizedBox(width: context.premiumIconMargin()),
           Text(context.premiumBuy(price),
             style: TextStyle(

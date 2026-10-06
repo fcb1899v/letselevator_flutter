@@ -89,7 +89,7 @@ void main() {
           PremiumPage(price: price, onBuy: () async {}, onRestore: () async {}));
         expect(tester.takeException(), isNull);
         // Buy and Restore are on screen as the page opens, with no scrolling
-        final buy = tester.getRect(find.byIcon(Icons.lock_open));
+        final buy = tester.getRect(find.byKey(const Key('settingsPadlock')));
         expect(buy.top >= 0 && buy.bottom <= visibleBottom, isTrue, reason: "buy off screen: $buy");
         final restore = tester.getRect(find.text(
           AppLocalizations.of(tester.element(find.byType(PremiumPage)))!.premiumRestore));
