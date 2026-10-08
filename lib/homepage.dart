@@ -379,6 +379,8 @@ class HomePage extends HookConsumerWidget {
                 "nextFloor: ${nextFloor.value}".debugPrint();
                 (counter.value < nextFloor.value) ? counterUp() : counterDown();
               } else {
+                // Already at 1F: no arrival will clear the emergency, so end it here
+                isEmergency.value = false;
                 if (context.mounted) ttsManager.speakText(context.openDoor(), true);
                 isDoorState.value = openingState;
                 "isDoorState: ${isDoorState.value}".debugPrint();
