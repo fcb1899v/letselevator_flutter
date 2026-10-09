@@ -481,30 +481,37 @@ class HomePage extends HookConsumerWidget {
                   SizedBox(height: context.buttonMargin()),
                   Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: row.value.asMap().entries.map((col) => Row(children: [
-                      GestureDetector(
-                        onTap: () => floorSelected(col.value, floorStops.toReversedMatrix(4)[row.key][col.key]),
-                        onLongPress: () => floorCanceled(col.value),
-                        onDoubleTap: () => floorCanceled(col.value),
-                        child: common.floorButtonImage(
-                          image: col.value.floorButtonBackgroundImage(
-                            shimada: isShimada,
-                            row: row.key,
-                            col: col.key,
-                            up: isAboveSelectedList.value,
-                            down: isUnderSelectedList.value,
-                            style: buttonStyle,
-                            shape: buttonShape,
+                      // Selects on touch: an onTap here would wait out the double-tap window first
+                      Listener(
+                        onPointerDown: (_) => floorSelected(col.value, floorStops.toReversedMatrix(4)[row.key][col.key]),
+                        child: Semantics(
+                          // Keeps the tap action that screen readers use, since the gesture detector no longer has onTap
+                          onTap: () => floorSelected(col.value, floorStops.toReversedMatrix(4)[row.key][col.key]),
+                          child: GestureDetector(
+                            onLongPress: () => floorCanceled(col.value),
+                            onDoubleTap: () => floorCanceled(col.value),
+                            child: common.floorButtonImage(
+                              image: col.value.floorButtonBackgroundImage(
+                                shimada: isShimada,
+                                row: row.key,
+                                col: col.key,
+                                up: isAboveSelectedList.value,
+                                down: isUnderSelectedList.value,
+                                style: buttonStyle,
+                                shape: buttonShape,
+                              ),
+                              size: context.floorButtonSize(),
+                              number: isShimada ? "": col.value.buttonNumber(col.value == floorNumbers.last),
+                              fontSize: context.buttonNumberFontSize(),
+                              color: col.value.floorButtonNumberColor(
+                                up: isAboveSelectedList.value,
+                                down: isUnderSelectedList.value,
+                                style: buttonStyle,
+                                shape: buttonShape,
+                              ),
+                              numberOffset: context.floorButtonNumberOffsetOf(buttonShape),
+                            ),
                           ),
-                          size: context.floorButtonSize(),
-                          number: isShimada ? "": col.value.buttonNumber(col.value == floorNumbers.last),
-                          fontSize: context.buttonNumberFontSize(),
-                          color: col.value.floorButtonNumberColor(
-                            up: isAboveSelectedList.value,
-                            down: isUnderSelectedList.value,
-                            style: buttonStyle,
-                            shape: buttonShape,
-                          ),
-                          numberOffset: context.floorButtonNumberOffsetOf(buttonShape),
                         ),
                       ),
                     ])).toList(),
