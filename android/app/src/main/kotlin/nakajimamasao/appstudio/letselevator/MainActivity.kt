@@ -1,2 +1,2 @@
-// Moved to android/app/src/main/kotlin/com/nakajimamasaoappstudio/letselevator/MainActivity.kt
-// Unused; safe to delete (including now-empty parent directories).
+// Unused stub: the manifest's .MainActivity resolves in the package of the gradle namespace, not in this directory.
+// Safe to delete, including now-empty parent directories.

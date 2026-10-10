@@ -1,6 +1,5 @@
 // AnalyticsManager: the purchase funnel, locked feature -> offer -> started -> purchased.
 // Funnel event and parameter names match NEO exactly; renaming one here splits the funnel in two.
-// The banner events below exist only in this app.
 
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'extension.dart';
@@ -36,12 +35,9 @@ class AnalyticsManager {
   /// Log that a user faced a locked feature: the core demand signal
   /// `feature` identifies which lock was hit, so pricing can be tuned per feature
   ///
-  /// NEO sends required_point and current_point here because its locks are
-  /// priced in EV miles. This app has no such currency: a lock opens by
-  /// watching a rewarded ad. Button shapes and styles also open at a Game
-  /// Center best score of 100, and for those the two parameters carry that
-  /// threshold and the user's own score. Backgrounds and floors do not open on
-  /// a score, so they send a required_point of 0
+  /// This app has no point currency: a lock opens by watching a rewarded ad.
+  /// Button shapes and styles also open at a Game Center best score of 100, and for those the two parameters carry that threshold and the user's own score.
+  /// Backgrounds and floors do not open on a score, so they send a required_point of 0
   static Future<void> unlockBlocked({
     required String feature,
     required int requiredPoint,

@@ -96,7 +96,8 @@ void main() {
       priceFetches++;
       return "¥500";
     };
-    // The banner asks UMP first: ads may not load. Only the method name is read
+    // The banner asks UMP first: ads may not load.
+    // Only the method name is read
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMessageHandler(
       "plugins.flutter.io/google_mobile_ads/ump", (message) async {
         final method = const StandardMessageCodec().readValue(ReadBuffer(message!));

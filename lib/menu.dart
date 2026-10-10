@@ -130,8 +130,8 @@ class MenuPage extends HookConsumerWidget {
       }
     }
 
-    /// Open the purchase page. The price is fetched again, since an offering or
-    /// the network can drop meanwhile; with none, the tile goes and the tap is answered
+    /// Open the purchase page.
+    /// The price is fetched again, since an offering or the network can drop meanwhile; with none, the tile goes and the tap is answered
     Future<void> openUpgrade() async {
       isLoadingData.value = true;
       final price = await PurchaseManager.fetchPrice();
@@ -211,7 +211,7 @@ class MenuPage extends HookConsumerWidget {
             // Main content container with menu buttons and links
             Column(children: [
               // The fifth tile (purchase) made the grid taller than a 667 screen leaves, so it scales down.
-              // The width is pinned so spaceEvenly spreads as before.
+              // The width is pinned so spaceEvenly can spread the rows across the screen.
               Expanded(child: FittedBox(fit: BoxFit.scaleDown,
                 child: SizedBox(width: context.width(),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -283,9 +283,8 @@ class MenuWidget {
     ),
   );
 
-  /// A plain Row, not a BottomNavigationBar: the bar added its own padding under
-  /// the labels, which left a gap above the ad banner. There is always something
-  /// reserved below this row, so it never takes the system inset itself
+  /// A plain Row, not a BottomNavigationBar: the bar added its own padding under the labels, which left a gap above the ad banner.
+  /// There is always something reserved below this row, so it never takes the system inset itself
   Widget menuBottomLinks() => Container(
     color: blackColor,
     // The top keeps what the bar gave it: menuLinksMargin plus half the font size.

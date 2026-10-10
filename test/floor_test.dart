@@ -309,7 +309,8 @@ void main() {
   group("floor unlock order", () {
     test("the first of each side is offered first", () {
       final locks = List<bool>.from(initialFloorLock);
-      // 8F above ground, B2 below. Nothing else carries the button
+      // 8F above ground, B2 below.
+      // Nothing else carries the button
       expect(nextFloorToUnlock(locks, 11), 11);
       expect(nextFloorToUnlock(locks, 15), 11);
       expect(nextFloorToUnlock(locks, 2), 2);

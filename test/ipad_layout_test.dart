@@ -42,7 +42,8 @@ Future<void> _pump(WidgetTester tester, Size size, Locale locale, String price, 
       planProvider.overrideWith(() => PlanNotifier(PlanState(priceString: price))),
     ],
     child: MaterialApp(
-      // Stands in for the platform font, which tests cannot load. Bold is the wider cut
+      // Stands in for the platform font, which tests cannot load.
+      // Bold is the wider cut
       theme: ThemeData(fontFamily: "roboto", fontFamilyFallback: const ["notoJP", "notoSC", "bmDohyeon"]),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

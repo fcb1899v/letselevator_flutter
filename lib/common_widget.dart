@@ -40,9 +40,8 @@ class CommonWidget {
     ),
   );
 
-  /// isPremium: the banner is gone, so the row shrinks to the button and would
-  /// otherwise sit under the system navigation. The button is the only way into
-  /// the menu, so it is lifted clear of it
+  /// isPremium: the banner is gone, so the row shrinks to the button and would otherwise sit under the system navigation.
+  /// The button is the only way into the menu, so it is lifted clear of it
   Widget commonAdBanner({
     required String placement,
     required String image,
@@ -116,8 +115,8 @@ class CommonWidget {
 
   // --- Feedback Components ---
 
-  /// Report the outcome of a purchase or a restore. A silent purchase looks like
-  /// a failed one, so every ending of the flow but a cancel comes through here
+  /// Report the outcome of a purchase or a restore.
+  /// A silent purchase looks like a failed one, so every ending of the flow but a cancel comes through here
   void commonSnackBar(String text) {
     "commonSnackBar: $text".debugPrint();
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(

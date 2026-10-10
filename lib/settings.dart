@@ -36,8 +36,7 @@ Widget padlockIcon(double size) => SizedBox(
 );
 
 class SettingsPage extends HookConsumerWidget {
-  /// initialTab: a rewarded ad rebuilds this page, and landing back on the
-  /// first tab hides the design the video just unlocked
+  /// initialTab: a rewarded ad rebuilds this page, and landing back on the first tab hides the design the video just unlocked
   const SettingsPage({super.key, this.initialTab = 0});
 
   final int initialTab;
@@ -204,7 +203,8 @@ class SettingsPage extends HookConsumerWidget {
         if (!context.mounted) return;
         final plan = ref.read(planProvider.notifier);
         await PurchaseManager.restoreOwnedPremium(ref.read(planProvider).isPremium, () => plan.setCurrentPlan(true));
-        // Reuses the home screen's prefetch, or joins it. The price decides whether to show the offer
+        // Reuses the home screen's prefetch, or joins it.
+        // The price decides whether to show the offer
         if (!context.mounted || ref.read(planProvider).isPremium) return;
         final price = await PurchaseManager.loadPrice();
         if (!context.mounted) return;
@@ -246,8 +246,8 @@ class SettingsPage extends HookConsumerWidget {
       }
     }
 
-    /// Open the upgrade dialog, shared by every purchase entry point. The price is
-    /// fetched again since the offering or network can vanish; an empty answer is reported
+    /// Open the upgrade dialog, shared by every purchase entry point.
+    /// The price is fetched again since the offering or network can vanish; an empty answer is reported
     Future<void> openUpgrade(String source) async {
       isLoadingData.value = true;
       final price = await PurchaseManager.fetchPrice();
@@ -274,8 +274,8 @@ class SettingsPage extends HookConsumerWidget {
       ));
     }
 
-    /// Offer the purchase from a lock that has no video behind it. The tap is
-    /// logged first, always, so the demand signal survives a build with no store
+    /// Offer the purchase from a lock that has no video behind it.
+    /// The tap is logged first, always, so the demand signal survives a build with no store
     Future<void> showUpgrade(String feature) async {
       // Backgrounds and floors do not open on a score, so there is no shortage
       await AnalyticsManager.unlockBlocked(
@@ -319,7 +319,8 @@ class SettingsPage extends HookConsumerWidget {
       }
     }
 
-    // Confirmation dialog for an ad that is ready to play. The video only; the padlock is the paid path
+    // Confirmation dialog for an ad that is ready to play.
+    // The video only; the padlock is the paid path
     void showUnlockDialog(String kind, int i, RewardedAd loadedAd) {
       showDialog(context: context,
         builder: (context) => settings.rewardAdAlertDialog(
@@ -503,7 +504,8 @@ class SettingsPage extends HookConsumerWidget {
             (showSettingNumber.value == 0) ? Stack(alignment: Alignment.center,
               children: [
                 settings.settingsButtonStyleWidget(onTap: changeButtonStyle),
-                // Score or purchase. Unlocking every shape does not open this
+                // Score or purchase.
+                // Unlocking every shape does not open this
                 if (!isTest && !isPremium && !isStyleUnlocked.value && bestScore < unlockAllBestScore) settings.settingsLockContainer(
                   width: context.settingsButtonStyleLockWidth(),
                   height: context.settingsButtonStyleLockHeight(),
@@ -760,8 +762,8 @@ class SettingsWidget {
     ),
   ]);
 
-  /// Two targets, not one. The padlock goes to the purchase page (only with a price);
-  /// only the Unlock pill starts a video, so the free path is never pressed by accident
+  /// Two targets, not one.
+  /// The padlock goes to the purchase page (only with a price); only the Unlock pill starts a video, so the free path is never pressed by accident
   Widget settingsButtonLockContainer({
     required void Function() onUnlock,
     required void Function() onBuy,
@@ -972,7 +974,8 @@ class SettingsWidget {
             ),
           ),
         ),
-        // Only the switch is faded for 1F. The Stop label above it stays legible
+        // Only the switch is faded for 1F.
+        // The Stop label above it stays legible
         Opacity(
           opacity: isNotSelectFloor(row, col) ? fixedFloorSwitchOpacity : 1.0,
           // Sized, not just scaled: Transform.scale leaves the layout at the switch's full height.
@@ -1105,8 +1108,7 @@ class SettingsWidget {
     ),
   );
 
-  /// No purchase button here: the padlock behind this dialog is the paid path,
-  /// and the Unlock pill that opened it is the free one
+  /// No purchase button here: the padlock behind this dialog is the paid path, and the Unlock pill that opened it is the free one
   CupertinoAlertDialog rewardAdAlertDialog({
     required String title,
     required String content,

@@ -138,7 +138,7 @@ class HomePage extends HookConsumerWidget {
       WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) =>
         "Launch: first frame rasterized at ${launchClock.elapsedMilliseconds} ms".debugPrint());
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        // The frame is built: show it now. Held until TTS and sign-in, it was a blank launch
+        // The frame is built, so the splash is released now: holding it until TTS and sign-in would leave a blank launch.
         FlutterNativeSplash.remove();
         // Independent flows: none waits on another, and each handles its own errors
         unawaited(warmUpSound());

@@ -16,7 +16,7 @@
 //     final interstitialAd = useState<InterstitialAd?>(null);
 //     final numAttemptLoad = useState(0);
 
-//     // バナー広告ID
+//     // Interstitial ad unit ID
 //     String interstitialUnitId() =>
 //       (!kDebugMode && Platform.isIOS) ? dotenv.get("IOS_INTERSTITIAL_UNIT_ID"):
 //       (!kDebugMode && Platform.isAndroid) ? dotenv.get("ANDROID_INTERSTITIAL_UNIT_ID"):

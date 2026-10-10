@@ -14,8 +14,7 @@ import 'extension.dart';
 const Duration gamesSignInWait = Duration(seconds: 10);
 Future<bool>? _signInInFlight;
 
-/// One native sign-in at a time, shared by every caller: on Android a second
-/// call replaces the first, whose result then never arrives (Auth.kt:61-62)
+/// One native sign-in at a time, shared by every caller: on Android a second call replaces the first, whose result then never arrives (Auth.kt:61-62)
 Future<bool> sharedGamesSignIn() =>
   _signInInFlight ??= nativeGamesSignIn().whenComplete(() => _signInInFlight = null);
 
@@ -70,8 +69,8 @@ Future<bool> _nativeSignIn() async {
 /// Longest the launch waits on games services; an answer after it is still applied
 const Duration gamesLaunchTimeout = Duration(seconds: 10);
 
-/// Sign in and fetch the leaderboard best after the first frame. The wait is capped;
-/// the results are applied whenever the shared attempt answers, even after that
+/// Sign in and fetch the leaderboard best after the first frame.
+/// The wait is capped; the results are applied whenever the shared attempt answers, even after that
 Future<void> syncGamesAfterLaunch({
   required void Function(bool isSignedIn) onSignIn,
   required void Function(int bestScore) onBestScore,
@@ -87,8 +86,7 @@ Future<void> syncGamesAfterLaunch({
     onTimeout: () => "Games sync still pending after ${timeout.inSeconds} s".debugPrint());
 }
 
-/// Buttons a run can select, so the highest possible score: the 9x11x11 grid less
-/// the cells rowMinus removes and the two transparent ones (1089 - 38 - 2 = 1049)
+/// Buttons a run can select, so the highest possible score: the 9x11x11 grid less the cells rowMinus removes and the two transparent ones (1089 - 38 - 2 = 1049)
 final int selectableButtonCount = [
   for (int p = 0; p < panelMax; p++)
     for (int col = 0; col < columnMax; col++)
@@ -102,7 +100,8 @@ const Duration gamesSubmitTimeout = Duration(seconds: 10);
 /// No run can reach a score over the button count, so such a value was not earned
 bool isPossibleScore(int score) => score >= 0 && score <= selectableButtonCount;
 
-/// The stored best, read as 0 when it is over the cap. The key itself is left alone
+/// The stored best, read as 0 when it is over the cap.
+/// The key itself is left alone
 int storedBestScore(SharedPreferences prefs) {
   final score = "bestScore".getSharedPrefInt(prefs, 0);
   if (isPossibleScore(score)) return score;
@@ -159,7 +158,8 @@ Future<bool> isNewBestRun(ChallengeRun run, int shownBest) async {
   return run.score > await bestToBeat(shownBest);
 }
 
-/// Save a new best run, then submit it. A failed submission stays pending for the resend.
+/// Save a new best run, then submit it.
+/// A failed submission stays pending for the resend.
 /// Never lowers the stored best or replaces a higher unsent run
 Future<void> saveAndSubmitBestRun(ChallengeRun run, bool isGamesSignIn) async {
   if (!await isNewBestRun(run, 0)) {
@@ -176,7 +176,8 @@ Future<void> saveAndSubmitBestRun(ChallengeRun run, bool isGamesSignIn) async {
 const Duration pendingResendDelay = Duration(seconds: 3);
 Future<void>? _launchResend;
 
-/// Once per process, a delay after launch work. The sign-in state is read when it fires
+/// Once per process, a delay after launch work.
+/// The sign-in state is read when it fires
 Future<void> resendPendingRunAfterLaunch(bool Function() isGamesSignIn) =>
   _launchResend ??= Future.delayed(pendingResendDelay, () => resendPendingRun(isGamesSignIn()));
 
@@ -184,7 +185,8 @@ Future<void> resendPendingRunAfterLaunch(bool Function() isGamesSignIn) =>
 void resetLaunchResend() => _launchResend = null;
 
 /// Resend the pending run, only while it is valid, unsent and still the stored best.
-/// Never starts a sign-in: signed out, it does nothing. No record, no platform call
+/// Never starts a sign-in: signed out, it does nothing.
+/// No record, no platform call
 Future<void> resendPendingRun(bool isGamesSignIn) async {
   final prefs = await SharedPreferences.getInstance();
   final run = ChallengeRun.read(prefs);
@@ -205,7 +207,8 @@ Future<void> resendPendingRun(bool isGamesSignIn) async {
 }
 
 // --- Score Submission ---
-/// Submit a score to the Android and iOS leaderboards. True only once the store accepted it
+/// Submit a score to the Android and iOS leaderboards.
+/// True only once the store accepted it
 Future<bool> gamesSubmitScore(int value, bool isGamesSignIn) async {
   if (!isPossibleScore(value)) return false;
   Future<bool> submit() async {
@@ -271,7 +274,8 @@ Future<int> getBestScore(bool isGamesSignIn) async {
         "bestScore: $gamesBestScore".debugPrint();
         return gamesBestScore;
       } else {
-        // The larger, as both sides now hold. No resend: only a finished run submits
+        // The larger, as both sides now hold.
+        // No resend: only a finished run submits
         "bestScore: $savedBestScore".debugPrint();
         return savedBestScore;
       }

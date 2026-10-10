@@ -9,8 +9,9 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 /// Application title displayed throughout the app
 const String appTitle = "LETS ELEVATOR";
 
-/// RevenueCat configuration. Keys come from assets/.env. The entitlement id must equal the
-/// dashboard's; "premium" is taken by another app in the shared project, so this one is prefixed
+/// RevenueCat configuration.
+/// Keys come from assets/.env.
+/// The entitlement id must equal the dashboard's; it carries an app prefix so it stays unique within the RevenueCat project.
 String revenueCatApiKey = (Platform.isIOS || Platform.isMacOS) ?
   "REVENUE_CAT_IOS_API_KEY":
   "REVENUE_CAT_ANDROID_API_KEY";
@@ -25,8 +26,8 @@ const Set<AppLifecycleState> notVisibleStates = {
 /// Wait after the splash is removed before TTS init and the first sound's load
 const Duration soundWarmUpDelay = Duration(seconds: 3);
 
-/// Game Center best score that unlocks every button without paying or watching
-/// an ad. Named here because the lock checks and the analytics both need it
+/// Game Center best score that unlocks every button without paying or watching an ad.
+/// Named here because the lock checks and the analytics both need it
 const int unlockAllBestScore = 100;
 
 
@@ -62,20 +63,19 @@ final List<bool> closingState = [false, false, false, true];
 // Button layout helper functions for 4x4 elevator panel
 // Manages button positioning and indexing for different floor layouts
 bool isBasement(int row, int col) => (row == 3);
-/// How far the two 1F controls are faded. They are dimmed rather than covered:
-/// a black plate over the cell hides the floor number itself
+/// How far the two 1F controls are faded.
+/// They are dimmed rather than covered: a black plate over the cell hides the floor number itself
 const double fixedFloorOpacity = 0.35;
 
 /// CupertinoSwitch fades itself by 0.5 when onChanged is null
-/// (`cupertino/switch.dart` _kDisabledOpacity), so the switch needs a
-/// lighter touch to land on the same 0.35 as the button beside it
+/// (`cupertino/switch.dart` _kDisabledOpacity), so the switch needs a lighter touch to land on the same 0.35 as the button beside it
 const double fixedFloorSwitchOpacity = fixedFloorOpacity * 2;
 
-/// Only 1F is fixed. The top and the bottom move too, within the range above
+/// Only 1F is fixed.
+/// The top and the bottom move too, within the range above
 bool isNotSelectFloor(int row, int col) => (col == 0 && row == 2);
 
-/// The last stop above or below 1F cannot be turned off: the car needs
-/// somewhere to go on each side of the fixed floor
+/// The last stop above or below 1F cannot be turned off: the car needs somewhere to go on each side of the fixed floor
 bool isOnlyStop(List<bool> stops, int index) {
   if (!stops[index]) return false;
   for (int i = 0; i < stops.length; i++) {
@@ -85,8 +85,8 @@ bool isOnlyStop(List<bool> stops, int index) {
   return true;
 }
 
-/// The gap a button may move within: strictly between its neighbours, inside
-/// min..max, and never floor 0. Both the picker and the save use this
+/// The gap a button may move within: strictly between its neighbours, inside min..max, and never floor 0.
+/// Both the picker and the save use this
 bool isInFloorGap(List<int> list, int index, int value) {
   if (value == 0 || value < min || max < value) return false;
   if (index == oneFloorIndex) return false;
@@ -95,9 +95,8 @@ bool isInFloorGap(List<int> list, int index, int value) {
   return true;
 }
 
-/// A saved panel from an older build may break the rule above: before the
-/// pickers were bounded, the basement buttons could be set independently. Repair
-/// what is broken and keep the rest, rather than throw the whole panel away
+/// A saved panel from an older build may break the rule above: before the pickers were bounded, the basement buttons could be set independently.
+/// Repair what is broken and keep the rest, rather than throw the whole panel away
 List<int> normalizedFloorNumbers(List<int> numbers) {
   if (numbers.length != initialFloorNumbers.length) return initialFloorNumbers;
   final list = List<int>.from(numbers)..[oneFloorIndex] = 1;
@@ -108,12 +107,14 @@ List<int> normalizedFloorNumbers(List<int> numbers) {
   for (int i = oneFloorIndex + 1; i < list.length; i++) {
     if (list[i] <= list[i - 1]) list[i] = list[i - 1] + 1;
   }
-  // Pushing can run off either end. Nothing sensible is left to keep there
+  // Pushing can run off either end.
+  // Nothing sensible is left to keep there
   if (list.first < min || max < list.last) return initialFloorNumbers;
   return list;
 }
 
-/// Each side of 1F needs a stop. A save made before that rule may have none
+/// Each side of 1F needs a stop.
+/// A save made before that rule may have none
 List<bool> normalizedFloorStops(List<bool> stops) {
   if (stops.length != initialFloorStops.length) return initialFloorStops;
   final list = List<bool>.from(stops)..[oneFloorIndex] = true;
@@ -239,8 +240,7 @@ const List<int> initialFloorNumbers = [
 
 /// The floor buttons that start locked, each list in the order it opens.
 /// One lock covers both the floor number and the stop switch of that button.
-/// 1F never moves, and the buttons next to it stay free so the panel is usable
-/// from the first launch
+/// 1F never moves, and the buttons next to it stay free so the panel is usable from the first launch
 const List<List<int>> floorUnlockOrders = [
   [11, 12, 13, 14, 15],  // 8F and up
   [2, 1, 0],             // B2, B7, B12
@@ -249,9 +249,8 @@ const List<List<int>> floorUnlockOrders = [
 /// Saved under its own name, beside the shape and background locks
 String floorLockKey(int i) => "floorLockKey$i";
 
-/// Lock plate geometry, as plain arithmetic so it can be checked without a
-/// screen. The plate holds the Unlock pill and the invisible tap padding around
-/// it, and is capped by the width so four plates always fit on a row
+/// Lock plate geometry, as plain arithmetic so it can be checked without a screen.
+/// The plate holds the Unlock pill and the invisible tap padding around it, and is capped by the width so four plates always fit on a row
 const double lockPillWidthFactor = 0.08;
 const double lockPillPaddingFactor = 0.008;
 const double lockPlateHeightFactor = 0.098;
@@ -263,9 +262,8 @@ double floorLockPlateWidth(double width, double height) {
   return (byHeight < byWidth) ? byHeight : byWidth;
 }
 
-/// What sits inside the plate: the Unlock pill, and the floor cell the plate
-/// covers. Both want 0.08h and both give way to the plate, so the plate is never
-/// narrower than the thing it hides
+/// What sits inside the plate: the Unlock pill, and the floor cell the plate covers.
+/// Both want 0.08h and both give way to the plate, so the plate is never narrower than the thing it hides
 double lockPillWidth(double width, double height) {
   final wanted = height * lockPillWidthFactor;
   final room = floorLockPlateWidth(width, height)
@@ -273,14 +271,12 @@ double lockPillWidth(double width, double height) {
   return (wanted < room) ? wanted : room;
 }
 
-/// CupertinoSwitch's natural size. The floor cell sizes the switch from it
-/// instead of Transform.scale, which would keep laying it out at full size
+/// CupertinoSwitch's natural size.
+/// The floor cell sizes the switch from it instead of Transform.scale, which would keep laying it out at full size
 const Size cupertinoSwitchSize = Size(59.0, 39.0);
 
-/// The fixed height of one floor cell, and what has to fit inside it: the floor
-/// button, the Stop label, the switch, and the margin between them.
-/// 0.145 was short by 6.3px until the switch stopped laying out at its full
-/// size; with that fixed it clears the content again, down to a 568 screen
+/// The fixed height of one floor cell, and what has to fit inside it: the floor button, the Stop label, the switch, and the margin between them.
+/// With the switch sized rather than scaled, 0.145 clears that content down to a 568 screen
 const double floorCellHeightFactor = 0.145;
 const double floorButtonFactor = 0.07;
 const double floorStopMarginFactor = 0.005;
@@ -304,9 +300,8 @@ const String floorMigratedKey = "floorMigratedKey";
 
 /// Which locked buttons the one-off floor migration should hand back.
 ///
-/// A button the user had already moved, or whose stop switch they had flipped,
-/// was theirs before the locks existed. hadPanel is false on a fresh install,
-/// which has saved nothing to compare and a different basement besides
+/// A button the user had already moved, or whose stop switch they had flipped, was theirs before the locks existed.
+/// hadPanel is false on a fresh install, which has saved nothing to compare and a different basement besides
 List<bool> floorMigrationGrants({
   required bool hadPanel,
   required List<int> savedNumbers,
@@ -316,15 +311,14 @@ List<bool> floorMigrationGrants({
   && (savedNumbers[i] != preLockFloorNumbers[i]
     || savedStops[i] != initialFloorStops[i]));
 
-/// The panel every install had before the floor locks arrived. A locked button
-/// still holding this value was never touched, so it was nothing to take away
+/// The panel every install had before the floor locks arrived.
+/// A locked button still holding this value was never touched, so it was nothing to take away
 const List<int> preLockFloorNumbers = [
   -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 14, 100, 154, max,
 ];
 
-/// Shimada mode draws one artwork per floor from assets/images/1000Mode/, so its
-/// panel is pinned to the files that exist there. It does not follow
-/// initialFloorNumbers, whose basement moved to B1/B2/B7/B12
+/// Shimada mode draws one artwork per floor from assets/images/1000Mode/, so its panel is pinned to the files that exist there.
+/// It does not follow initialFloorNumbers, whose basement is B1/B2/B7/B12
 const List<int> shimadaFloorNumbers = [
   -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 14, 100, 154, max,
 ];
@@ -332,8 +326,8 @@ const List<int> shimadaFloorNumbers = [
 List<bool> initialFloorLock = List.generate(initialFloorNumbers.length,
   (i) => floorUnlockOrders.any((order) => order.contains(i)));
 
-/// The one button that may be opened next on its side of 1F, or null when that
-/// side is finished. Only this one is offered, so the order is kept
+/// The one button that may be opened next on its side of 1F, or null when that side is finished.
+/// Only this one is offered, so the order is kept
 int? nextFloorToUnlock(List<bool> locks, int index) {
   for (final order in floorUnlockOrders) {
     if (!order.contains(index)) continue;
@@ -348,10 +342,8 @@ List<bool> initialFloorStops = List.generate(initialFloorNumbers.length, (i) => 
 
 /// How far the top and bottom buttons may travel.
 ///
-/// 1F never moves, so the buttons above it must fit between 1 and the top, and
-/// the buttons below it between the bottom and -1. With sixteen buttons and 1F
-/// at index 4 that leaves twelve above ground and four below: the top cannot go
-/// under 12F, and the bottom cannot rise above B4.
+/// 1F never moves, so the buttons above it must fit between 1 and the top, and the buttons below it between the bottom and -1.
+/// With sixteen buttons and 1F at index 4 that leaves twelve above ground and four below: the top cannot go under 12F, and the bottom cannot rise above B4.
 /// The picker enforces this by stopping at the neighbouring buttons
 const int floorButtonCount = 16;
 const int oneFloorIndex = 4;
@@ -366,9 +358,8 @@ const List<String> settingsItemList = [
   "button", "number", "style"
 ];
 
-/// Settings tabs that hold something the premium unlock opens. The paywall
-/// draws one icon per entry, which keeps it correct when a tab gains a new
-/// feature: the number tab joined the list when its floors gained locks
+/// Settings tabs that hold something the premium unlock opens.
+/// The paywall draws one icon per entry, which keeps it correct when a tab gains a new feature
 const List<String> premiumTabList = ["button", "number", "style"];
 const List<String> buttonShapeList = [
   "normal", "circle", "square",
@@ -379,12 +370,11 @@ const List<String> backgroundStyleList = [
   "metal", "dark", "plastic", "wood", "marble", "old"
 ];
 
-/// How far the number moves off the button's geometric centre, as a fraction of
-/// the button size. Positive is downwards. Measured as the centroid of each
-/// shape's opaque area: the six symmetric shapes need none, star sits low,
-/// heart high. Button-relative, so it holds on any screen.
-/// Heart is held below its centroid (-0.071): the lobes carry the area, but the
-/// number reads better nearer the middle
+/// How far the number moves off the button's geometric centre, as a fraction of the button size.
+/// Positive is downwards.
+/// Measured as the centroid of each shape's opaque area: the six symmetric shapes need none, star sits low, heart high.
+/// Button-relative, so it holds on any screen.
+/// Heart is held below its centroid (-0.071): the lobes carry the area, but the number reads better nearer the middle
 const List<double> floorButtonNumberOffset = [
   0.0, 0.0, 0.0,
   0.0, 0.0, 0.0,
@@ -394,8 +384,8 @@ const List<double> floorButtonNumberOffset = [
 /// Initial button lock states for premium features
 List<bool> initialButtonLock = List.generate(buttonShapeList.length, (i) => (i > 2));
 
-/// One lock per background. Only the one the app starts on is free: every other
-/// design costs its own video, so nothing unlocks a batch at once
+/// One lock per background.
+/// Only the one the app starts on is free: every other design costs its own video, so nothing unlocks a batch at once
 /// Saved under its own name so the shape locks keep theirs
 String backgroundLockKey(int i) => "backgroundLockKey$i";
 
@@ -408,20 +398,18 @@ const String styleUnlockedKey = "styleUnlockedKey";
 
 /// Did this user already have the bulk unlock the old rule gave away?
 ///
-/// Under the old rule the whole background section opened at once, on a best score
-/// of 100 or on every shape being unlocked. An upgrade keeps what it had.
+/// Under the old rule the whole background section opened at once, on a best score of 100 or on every shape being unlocked.
+/// An upgrade keeps what it had.
 ///
-/// Only what this install holds is consulted. A reinstall has none of it, and
-/// loses the shapes and the floor numbers the same way; the purchase is what
-/// comes back, through the store
+/// Only what this install holds is consulted.
+/// A reinstall has none of it, and loses the shapes and the floor numbers the same way; the purchase is what comes back, through the store
 bool hadBulkUnlock({
   required int savedBestScore,
   required List<bool> shapeLocks,
 }) =>
   savedBestScore >= unlockAllBestScore || shapeLocks.every((locked) => !locked);
 
-/// The first row of the grid is free, so the screen is not a wall of padlocks
-/// on a fresh install
+/// The first row of the grid is free, so the screen is not a wall of padlocks on a fresh install
 const int freeBackgroundCount = 2;
 
 List<bool> initialBackgroundLock = List.generate(
@@ -477,8 +465,9 @@ const Color darkBlackColor = Colors.black;
 // Transparent colors
 const Color transpBlackColor = Color.fromRGBO(0, 0, 0, 0.6);
 const Color transpDarkColor = Color.fromRGBO(0, 0, 0, 0.6);
-/// Every lock plate. 0.6 left the white floor buttons plainly readable, and a
-/// lock has to look shut. One value, so no plate looks lighter than its neighbour
+/// Every lock plate.
+/// 0.6 left the white floor buttons plainly readable, and a lock has to look shut.
+/// One value, so no plate looks lighter than its neighbour
 const Color transpLockColor = Color.fromRGBO(0, 0, 0, 0.85);
 
 // Display color schemes

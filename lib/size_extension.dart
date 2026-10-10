@@ -11,8 +11,8 @@ extension SizeExt on BuildContext {
   double circleSize() => ((height() > width()) ? width(): height()) * 0.1;
   double circleStrokeWidth() => ((height() > width()) ? width(): height()) * 0.012;
 
-  /// The purchase tile is the fifth, alone on its own row and centred. It is
-  /// dropped once premium is owned or while no store price is known
+  /// The purchase tile is the fifth, alone on its own row and centred.
+  /// It is dropped once premium is owned or while no store price is known
   List<List<String>> menuButtons(
     bool isHome, bool isShimada, bool isGamesSignIn, bool hasPurchase,
   ) => [
@@ -114,8 +114,7 @@ extension SizeExt on BuildContext {
   double settingsAllLockFontSize() => height() * 0.022;
   double settingsLockFreeButtonWidth() => height() * lockPillWidthFactor;
   double settingsLockFreeButtonHeight() => height() * 0.03;
-  /// Invisible margin around the Unlock pill, so a near miss still takes the
-  /// free path instead of the padlock behind it (the purchase page, when priced)
+  /// Invisible margin around the Unlock pill, so a near miss still takes the free path instead of the padlock behind it (the purchase page, when priced)
   double settingsLockFreeTapPadding() => height() * lockPillPaddingFactor;
   double settingsLockFreeBorderRadius() => height() * 0.015;
   double settingsLockFreeFontSize() => height() * 0.018;
@@ -133,14 +132,13 @@ extension SizeExt on BuildContext {
   double settingsNumberButtonHeight() => height() * 0.142;
   double settingsNumberButtonFontSize() => height() * 0.03;
   double settingsNumberButtonMargin() => height() * 0.015;
-  /// The floor cell the lock plate covers. Derived from the plate, so a narrow
-  /// screen shrinks both together instead of leaving the cell sticking out
+  /// The floor cell the lock plate covers.
+  /// Derived from the plate, so a narrow screen shrinks both together instead of leaving the cell sticking out
   double settingsNumberButtonHideWidth() => floorCellWidth(width(), height());
-  /// Holds the Unlock pill and its tap padding, capped by the width so four fit
-  /// on a row. Past h/w 2.367 the cap wins and the pill drops below 0.08h
+  /// Holds the Unlock pill and its tap padding, capped by the width so four fit on a row.
+  /// Past h/w 2.367 the cap wins and the pill drops below 0.08h
   double settingsFloorLockWidth() => floorLockPlateWidth(width(), height());
-  /// Tall enough for the floor button, the Stop label and the switch, once the
-  /// switch is sized rather than scaled (see settingsFloorStopToggleWidget)
+  /// Tall enough for the floor button, the Stop label and the switch, once the switch is sized rather than scaled (see settingsFloorStopToggleWidget)
   double settingsNumberButtonHideHeight() => floorCellHeight(height());
   double settingsNumberButtonHideMargin() => height() * 0.01;
   // Change floor stop: Toggle switches for floor stop configuration

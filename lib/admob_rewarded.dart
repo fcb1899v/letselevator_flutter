@@ -7,12 +7,11 @@ import 'constant.dart';
 // ===== useRewardedAd: consent gated rewarded ad =====
 // Requests sit behind canRequestAds; prepare runs the consent flow so no press is silent
 
-/// Retries are capped. The button reloads on demand anyway, and requests that
-/// never fill cannot become impressions
+/// Retries are capped.
+/// The button reloads on demand anyway, and requests that never fill cannot become impressions
 const int _maxRetryAttempt = 3;
 
-/// The consent round trip can hang on a bad network, and the press path must
-/// not leave the button spinning forever
+/// The consent round trip can hang on a bad network, and the press path must not leave the button spinning forever
 const Duration _consentTimeout = Duration(seconds: 15);
 
 /// What the caller gets: the ad to show now, and the on demand path (prepare)
@@ -50,8 +49,8 @@ RewardedAdHandle useRewardedAd() {
     if (pending != null && !pending.isCompleted) pending.complete(ad);
   }
 
-  /// Join a load that is already running. The retry calls loadAd directly, so a
-  /// press during the backoff would otherwise get null while a request is in flight
+  /// Join a load that is already running.
+  /// The retry calls loadAd directly, so a press during the backoff would otherwise get null while a request is in flight
   Future<RewardedAd?>? joinLoadInFlight() {
     if (!isRequesting.value) return null;
     return (pendingLoad.value ??= Completer<RewardedAd?>()).future;

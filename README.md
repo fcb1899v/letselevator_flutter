@@ -188,7 +188,8 @@ packages/
 
 - Sound, text to speech and Game Center initialise in the background after the first frame, so the first seconds are silent
 - Sound and speech only play while the app is visible, and nothing is replayed when it comes back
-- A score is submitted when a 30-second run finishes. A best that fails to send is kept and resent later
+- A score is submitted when a 30-second run finishes
+- A best that fails to send is kept and resent later
 
 ## 💳 Premium
 

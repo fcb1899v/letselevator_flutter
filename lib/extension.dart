@@ -118,9 +118,8 @@ extension ContextExt on BuildContext {
       MaterialPageRoute(builder: (_) => page),
       (route) => false
     );
-  /// Push over the current screen, keeping it underneath. Not opaque: the ad
-  /// banner the screen below draws stays visible through the strip the page
-  /// leaves at the bottom
+  /// Push over the current screen, keeping it underneath.
+  /// Not opaque: the ad banner the screen below draws stays visible through the strip the page leaves at the bottom
   void pushPage(Widget page) {
     Navigator.push(this, PageRouteBuilder(
       opaque: false,
@@ -800,9 +799,8 @@ extension ListDynamicExt<T> on List<T> {
 
 extension ListInt on List<int> {
 
-  /// A button sits between its neighbours, except the two ends. The bottom one
-  /// runs down to min, and the top one up to max; their other limit comes from
-  /// how many buttons have to fit on the far side of the fixed 1F
+  /// A button sits between its neighbours, except the two ends.
+  /// The bottom one runs down to min, and the top one up to max; their other limit comes from how many buttons have to fit on the far side of the fixed 1F
   /// The picker stops at the neighbouring buttons, so no other floor has to move
   int selectFirstFloor(int row, int col) {
     final i = reversedButtonIndex[row][col];

@@ -61,7 +61,7 @@ ios/Pods/
 assets/.env
 
 # Firebase configuration
-# google-services.json / GoogleService-Info.plist are ignored since 2026-09-12.
+# google-services.json / GoogleService-Info.plist are ignored.
 # Their API key values also ship inside every binary, so this does not make them
 # secret; it keeps them out of a public repo that is scanned automatically. The
 # build needs them, so after a fresh clone download both from the Firebase console
@@ -72,15 +72,14 @@ ios/Runner/GoogleService-Info.plist
 ios/firebase_app_id_file.json
 
 # Dart files
-# firebase_options.dart is ignored since 2026-09-12. This does not make its API
+# firebase_options.dart is ignored. This does not make its API
 # keys secret: the same values sit in google-services.json / GoogleService-Info.plist
 # and inside every shipped binary. What it does is keep them out of the file that
-# GitHub's scanner flags. Pushing this file on 2026-09-06 was detected, reported to
-# Google through the secret scanning partner program, and the project was suspended
-# two days later. Run `flutterfire configure` after a fresh clone to regenerate it.
+# GitHub's scanner flags, and a flagged file can get the Firebase project reported.
+# Run `flutterfire configure` after a fresh clone to regenerate it.
 lib/firebase_options.dart
 
-# Anything regenerable stays out (2026-09-19): `flutterfire configure` writes
+# Anything regenerable stays out: `flutterfire configure` writes
 # firebase.json, and this app's copy holds nothing but the generated flutter
 # section, so nothing is lost by regenerating it.
 firebase.json
@@ -92,7 +91,7 @@ devtools_options.yaml
 android/app/.cxx/
 # Not android/app/src/debug|profile/: each holds an AndroidManifest.xml that
 # grants INTERNET to the debug and profile builds, which is what lets hot
-# reload talk to the device. The other seven apps track both.
+# reload talk to the device.
 
 # Arduino ESP32 library (excluded from language statistics)
 arduino-esp32-master/
@@ -120,7 +119,7 @@ ios/Flutter/flutter_export_environment.sh
 **/generated_plugin_registrant.*
 **/xcuserdata/
 
-# --- Signing assets (added 2026-09-06) ---
+# --- Signing assets ---
 # None of these are in any repository today. The rules exist so that a
 # certificate exported to the project directory for a one-off cannot be
 # committed by a later `git add -A`. Distribution certificates and the App

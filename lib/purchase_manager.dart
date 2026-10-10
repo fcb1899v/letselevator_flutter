@@ -1,6 +1,5 @@
 // PurchaseManager: the one-off premium unlock, also earned free by a rewarded ad or a best score of 100.
-// The SDK never starts in the launch path: main() reads premiumKey.
-// A premium launch checks RevenueCat after the splash and resets the key on a refund.
+// The SDK never starts in the launch path (main() reads premiumKey); a premium launch checks RevenueCat after the splash and resets the key on a refund.
 
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -13,8 +12,8 @@ import 'constant.dart';
 import 'extension.dart';
 import 'plan_provider.dart';
 
-/// The store answered, but there is nothing to sell. Distinct from a purchase
-/// that was attempted and failed, because the message the user reads is different
+/// The store answered, but there is nothing to sell.
+/// Distinct from a purchase that was attempted and failed, because the message the user reads is different
 class StoreUnavailableException implements Exception {
   final String reason;
   const StoreUnavailableException(this.reason);
@@ -33,11 +32,10 @@ class PurchaseManager {
   /// Held so a second caller joins the first instead of configuring twice
   static Future<bool>? _configuring;
 
-  /// Starts the store SDK on first use. Every other call here awaits this:
-  /// reaching any Purchases API before configure() throws.
-  /// Returns false when there is no API key, which is the state a build ships
-  /// in before the key is added. The caller must then leave the purchase UI
-  /// out rather than showing a button that cannot do anything
+  /// Starts the store SDK on first use.
+  /// Every other call here awaits this: reaching any Purchases API before configure() throws.
+  /// Returns false when there is no API key, which is the state a build ships in before the key is added.
+  /// The caller must then leave the purchase UI out rather than showing a button that cannot do anything
   static Future<bool> _ensureConfigured() => _configuring ??= _configure();
 
   static Future<bool> _configure() async {
@@ -79,11 +77,13 @@ class PurchaseManager {
     premiumKey.setSharedPrefBool(prefs, isPremium);
   }
 
-  /// Whether the customer holds the active premium entitlement. Purchase and restore both read it
+  /// Whether the customer holds the active premium entitlement.
+  /// Purchase and restore both read it
   static bool isPremiumIn(CustomerInfo info) =>
     info.entitlements.active[premiumEntitlementID]?.isActive ?? false;
 
-  /// Asks RevenueCat for the customer. Tests replace it.
+  /// Asks RevenueCat for the customer.
+  /// Tests replace it.
   @visibleForTesting
   static Future<CustomerInfo> Function() customerInfoSource = _fetchCustomerInfo;
 
@@ -119,20 +119,16 @@ class PurchaseManager {
 
   /// Fetches the localized price of the premium package for display
   ///
-  /// This is the only honest test of whether anything can be sold right now,
-  /// and every purchase entry point is drawn from its answer. A configure()
-  /// that did not throw is NOT such a test: it validates no product, reaches
-  /// no offering and needs no network, so it returns true just as readily for
-  /// a build whose RevenueCat project has no offering, whose store product is
-  /// still unapproved, or whose user is offline. A button drawn on that answer
-  /// is a button that does nothing when pressed, which is what NEO's Android
-  /// 1.5.25 shipped: 499 presses over nine days and not one purchase
+  /// This is the only honest test of whether anything can be sold right now, and every purchase entry point is drawn from its answer.
+  /// A configure() that did not throw is NOT such a test: it validates no product, reaches no offering and needs no network, so it returns true just as readily for a build whose RevenueCat project has no offering, whose store product is still unapproved, or whose user is offline.
+  /// A button drawn on that answer is a button that does nothing when pressed
   ///
   /// Null hides every purchase entry point: the offer is drawn only from a real price.
   /// Always a network round-trip; the answer, null included, replaces the known price
   static Future<String?> fetchPrice() async => _knownPrice = await priceSource();
 
-  /// The store lookup behind fetchPrice. Tests replace it so a screen's own fetch cannot race their pumps
+  /// The store lookup behind fetchPrice.
+  /// Tests replace it so a screen's own fetch cannot race their pumps
   @visibleForTesting
   static Future<String?> Function() priceSource = _fetchPrice;
 
@@ -181,10 +177,9 @@ class PurchaseManager {
 
   /// Fetches available offerings and initiates purchase
   ///
-  /// The PlatformException is deliberately not wrapped. buyPremium tells a
-  /// user-initiated cancel apart from a real failure by reading the error code
-  /// off it, and a wrapped one arrives there as a plain Exception, so every
-  /// cancel would be reported to the user as a failed purchase
+  /// The PlatformException is deliberately not wrapped.
+  /// buyPremium tells a user-initiated cancel apart from a real failure by reading the error code off it.
+  /// A wrapped one arrives there as a plain Exception, so every cancel would be reported to the user as a failed purchase.
   static Future<bool> _purchasePremium() async {
     if (!await _ensureConfigured()) {
       throw const StoreUnavailableException("configure");

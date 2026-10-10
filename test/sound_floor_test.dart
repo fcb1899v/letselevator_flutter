@@ -51,8 +51,7 @@ void main() {
   });
 
   testWidgets("a top floor below 163 is still named as the rooftop", (tester) async {
-    // The top button can be renumbered below the structural 163F, so the
-    // rooftop announcement must key off isTop, not the floor number itself.
+    // The top button can be renumbered below the structural 163F, so the rooftop announcement must key off isTop, not the floor number itself.
     expect(await _spoken(tester, "en", 120, isTop: true), contains("top floor"));
     expect(await _spoken(tester, "en", 120, isTop: false), isNot(contains("top floor")));
   });

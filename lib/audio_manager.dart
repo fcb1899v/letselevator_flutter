@@ -20,8 +20,8 @@ class AudioManager {
   static const Duration warmUpWait = Duration(seconds: 2);
   Future<void>? _warmUp;
 
-  /// Creates the player and loads asset in the background, once. Skipped if a sound
-  /// already made the player: loading now would cut what is playing
+  /// Creates the player and loads asset in the background, once.
+  /// Skipped if a sound already made the player: loading now would cut what is playing
   Future<void> warmUp(String asset) => _warmUp ??= (_audioPlayer != null) ? Future.value(): _load(asset);
 
   Future<void> _load(String asset) async {
