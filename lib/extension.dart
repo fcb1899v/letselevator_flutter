@@ -317,22 +317,28 @@ extension IntExt on int {
     }
   }
 
-  // --- Floor Range Generation ---
-  // Generate ascending floor list from current to target
-  List<int> upFromToNumber(int nextFloor) {
-    List<int> floorList = [];
-    for (int i = this + 1; i < nextFloor + 1; i++) {
-      floorList.add(i);
-    }
-    return floorList;
+  // --- Direction of Travel ---
+  // Whether this floor lies behind the car; a car with nothing to do has no direction, and while it waits on arrival the ride's start gives it
+  bool isBehindCar({
+    required int counter,
+    required int nextFloor,
+    required int departureFloor,
+    required bool isMoving,
+  }) {
+    if (!isMoving && counter == nextFloor) return false;
+    final isUp = (counter != nextFloor) ? nextFloor > counter : counter > departureFloor;
+    return isUp ? this < counter : this > counter;
   }
-  // Generate descending floor list from current to target
-  List<int> downFromToNumber(int nextFloor) {
-    List<int> floorList = [];
-    for (int i = this - 1; i > nextFloor - 1; i--) {
-      floorList.add(i);
+  // The nearest selected floor beyond this one in the direction of travel, or null when there is none
+  int? nearestSelectedAhead({
+    required bool isUp,
+    required List<bool> up,
+    required List<bool> down,
+  }) {
+    for (int k = isUp ? this + 1 : this - 1; isUp ? k <= max : k >= min; k += isUp ? 1 : -1) {
+      if (k != 0 && k.isSelected(up: up, down: down)) return k;
     }
-    return floorList;
+    return null;
   }
 
   // --- Next Floor Calculation ---

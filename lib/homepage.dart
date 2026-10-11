@@ -38,6 +38,7 @@ class HomePage extends HookConsumerWidget {
     // --- Local State Variables ---
     // Elevator position and movement state
     final counter = useState(1);
+    final departureFloor = useState(1); // Floor the current ride started from
     final currentFloor = useState(1);
     final nextFloor = useState(1);
     final isMoving = useState(false);
@@ -47,7 +48,7 @@ class HomePage extends HookConsumerWidget {
     final isAboveSelectedList = useState(List.generate(max + 1, (_) => false));
     final isUnderSelectedList = useState(List.generate(min * (-1) + 1, (_) => false));
     final waitTime = useState(initialWaitTime);
-    final openTime = useState(initialOpenTime);
+    final openTime = useState(carCallOpenTime);
 
     // --- Manager Instances ---
     // Audio and text-to-speech managers for sound effects
@@ -172,33 +173,32 @@ class HomePage extends HookConsumerWidget {
     counterUp() async {
       if (!isMoving.value && isDoorState.value == closedState) {
         await Future.delayed(Duration(seconds: waitTime.value)).then((_) async {
-          if (!isMoving.value && isDoorState.value == closedState) {
+          // The next floor may have changed during the wait, so the direction is checked again
+          if (!isMoving.value && isDoorState.value == closedState && counter.value < nextFloor.value) {
             isMoving.value = true;
+            departureFloor.value = counter.value;
             int count = 0;
             if (context.mounted) await ttsManager.speakText(context.upFloor(), true);
-            Future.forEach(counter.value.upFromToNumber(nextFloor.value), (int i) async {
-              await Future.delayed(Duration(milliseconds: i.elevatorSpeed(count, nextFloor.value))).then((_) async {
-                if (isMoving.value) {
-                  count++;
-                  if (counter.value < nextFloor.value && nextFloor.value < max + 1) counter.value = counter.value + 1;
-                  if (counter.value == 0) counter.value = 1;
-                  if (counter.value == nextFloor.value || counter.value == max) {
-                    if (context.mounted) ttsManager.speakText(context.openingSound(counter.value, isShimada, counter.value == floorNumbers.last), true);
-                    counter.value.clearLowerFloor(isAboveSelectedList.value, isUnderSelectedList.value);
-                    nextFloor.value = counter.value.upNextFloor(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
-                    currentFloor.value = counter.value;
-                    "currentFloor: ${currentFloor.value}, nextFloor: ${nextFloor.value}".debugPrint();
-                    isMoving.value = false;
-                    isEmergency.value = false;
-                    audioManager.playEffectSound(asset: openSound, volume: 1.0);
-                    isDoorState.value = openingState;
-                    "isDoorState: ${isDoorState.value}".debugPrint();
-                  }
-                } else {
-                  return;
-                }
-              });
-            });
+            // One floor per step, reading the next floor each time, so a changed destination is followed
+            while (isMoving.value && counter.value < nextFloor.value && counter.value < max) {
+              final i = counter.value + 1;
+              await Future.delayed(Duration(milliseconds: i.elevatorSpeed(count, nextFloor.value)));
+              if (!isMoving.value) return;
+              count++;
+              counter.value = (i == 0) ? 1 : i;
+            }
+            if (isMoving.value && (counter.value == nextFloor.value || counter.value == max)) {
+              if (context.mounted) ttsManager.speakText(context.openingSound(counter.value, isShimada, counter.value == floorNumbers.last), true);
+              counter.value.clearLowerFloor(isAboveSelectedList.value, isUnderSelectedList.value);
+              nextFloor.value = counter.value.upNextFloor(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
+              currentFloor.value = counter.value;
+              "currentFloor: ${currentFloor.value}, nextFloor: ${nextFloor.value}".debugPrint();
+              isMoving.value = false;
+              isEmergency.value = false;
+              audioManager.playEffectSound(asset: openSound, volume: 1.0);
+              isDoorState.value = openingState;
+              "isDoorState: ${isDoorState.value}".debugPrint();
+            }
           }
         });
       }
@@ -208,33 +208,32 @@ class HomePage extends HookConsumerWidget {
     counterDown() async {
       if (!isMoving.value && isDoorState.value == closedState) {
         await Future.delayed(Duration(seconds: waitTime.value)).then((_) async {
-          if (!isMoving.value && isDoorState.value == closedState) {
+          // The next floor may have changed during the wait, so the direction is checked again
+          if (!isMoving.value && isDoorState.value == closedState && counter.value > nextFloor.value) {
             isMoving.value = true;
+            departureFloor.value = counter.value;
             int count = 0;
             if (context.mounted) await ttsManager.speakText(context.downFloor(), true);
-            Future.forEach(counter.value.downFromToNumber(nextFloor.value), (int i) async {
-              await Future.delayed(Duration(milliseconds: i.elevatorSpeed(count, nextFloor.value))).then((_) async {
-                if (isMoving.value) {
-                  count++;
-                  if (min - 1 < nextFloor.value && nextFloor.value < counter.value) counter.value = counter.value - 1;
-                  if (counter.value == 0) counter.value = -1;
-                  if (counter.value == nextFloor.value || counter.value == min) {
-                    if (context.mounted) ttsManager.speakText(context.openingSound(counter.value, isShimada, counter.value == floorNumbers.last), true);
-                    counter.value.clearUpperFloor(isAboveSelectedList.value, isUnderSelectedList.value);
-                    nextFloor.value = counter.value.downNextFloor(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
-                    currentFloor.value = counter.value;
-                    "currentFloor: ${currentFloor.value}, nextFloor: ${nextFloor.value}".debugPrint();
-                    isMoving.value = false;
-                    isEmergency.value = false;
-                    audioManager.playEffectSound(asset: openSound, volume: 1.0);
-                    isDoorState.value = openingState;
-                    "isDoorState: ${isDoorState.value}".debugPrint();
-                  }
-                } else {
-                  return;
-                }
-              });
-            });
+            // One floor per step, reading the next floor each time, so a changed destination is followed
+            while (isMoving.value && counter.value > nextFloor.value && counter.value > min) {
+              final i = counter.value - 1;
+              await Future.delayed(Duration(milliseconds: i.elevatorSpeed(count, nextFloor.value)));
+              if (!isMoving.value) return;
+              count++;
+              counter.value = (i == 0) ? -1 : i;
+            }
+            if (isMoving.value && (counter.value == nextFloor.value || counter.value == min)) {
+              if (context.mounted) ttsManager.speakText(context.openingSound(counter.value, isShimada, counter.value == floorNumbers.last), true);
+              counter.value.clearUpperFloor(isAboveSelectedList.value, isUnderSelectedList.value);
+              nextFloor.value = counter.value.downNextFloor(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
+              currentFloor.value = counter.value;
+              "currentFloor: ${currentFloor.value}, nextFloor: ${nextFloor.value}".debugPrint();
+              isMoving.value = false;
+              isEmergency.value = false;
+              audioManager.playEffectSound(asset: openSound, volume: 1.0);
+              isDoorState.value = openingState;
+              "isDoorState: ${isDoorState.value}".debugPrint();
+            }
           }
         });
       }
@@ -252,6 +251,8 @@ class HomePage extends HookConsumerWidget {
           if (context.mounted && !isMoving.value && i == nextFloor.value) ttsManager.speakText(context.pushNumber(), true);
         } else if (!selectFlag) {
           if (context.mounted) ttsManager.speakText(context.notStop(), true);
+        } else if (i.isBehindCar(counter: counter.value, nextFloor: nextFloor.value, departureFloor: departureFloor.value, isMoving: isMoving.value)) {
+          "Behind the car, not registered: $i".debugPrint();
         } else if (!i.isSelected(up: isAboveSelectedList.value, down: isUnderSelectedList.value)) {
           i.trueSelected(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
           if (counter.value < i && i < nextFloor.value) nextFloor.value = i;
@@ -270,15 +271,28 @@ class HomePage extends HookConsumerWidget {
     }
 
     // Handle floor button deselection with next floor recalculation
+    // The next stop moves on to the nearest selected floor beyond it; a moving car with none keeps its stop
     floorCanceled(int i) async {
       audioManager.playEffectSound(asset: selectSound, volume: 0.8);
       Vibration.vibrate(duration: vibTime, amplitude: vibAmp);
-      if (i.isSelected(up: isAboveSelectedList.value, down: isUnderSelectedList.value) && i != nextFloor.value) {
-        i.falseSelected(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
+      if (i.isSelected(up: isAboveSelectedList.value, down: isUnderSelectedList.value) && i != counter.value) {
         if (i == nextFloor.value) {
-          nextFloor.value = (counter.value < nextFloor.value) ?
-          counter.value.upNextFloor(up: isAboveSelectedList.value, down: isUnderSelectedList.value) :
-          counter.value.downNextFloor(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
+          final isUp = nextFloor.value > counter.value;
+          final next = i.nearestSelectedAhead(isUp: isUp, up: isAboveSelectedList.value, down: isUnderSelectedList.value);
+          // A moving car must still stop at a selected floor
+          if (next == null && isMoving.value) return;
+          i.falseSelected(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
+          // A stopped car with nothing ahead turns to a floor still selected behind it, or stays
+          nextFloor.value = next ?? counter.value.nearestSelectedAhead(isUp: !isUp, up: isAboveSelectedList.value, down: isUnderSelectedList.value) ?? counter.value;
+          if (next == null && nextFloor.value != counter.value) {
+            await Future.delayed(Duration(seconds: waitTime.value)).then((_) {
+              if (!isMoving.value && !isEmergency.value && isDoorState.value == closedState) {
+                (counter.value < nextFloor.value) ? counterUp() : (counter.value > nextFloor.value) ? counterDown() : null;
+              }
+            });
+          }
+        } else {
+          i.falseSelected(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
         }
         "nextFloor: ${nextFloor.value}".debugPrint();
       }
@@ -371,7 +385,7 @@ class HomePage extends HookConsumerWidget {
               counter.value.clearLowerFloor(isAboveSelectedList.value, isUnderSelectedList.value);
               counter.value.clearUpperFloor(isAboveSelectedList.value, isUnderSelectedList.value);
             });
-            await Future.delayed(Duration(seconds: openTime.value)).then((_) async {
+            await Future.delayed(const Duration(seconds: emergencyWaitTime)).then((_) async {
               if (context.mounted) ttsManager.speakText(context.return1st(), true);
             });
             await Future.delayed(Duration(seconds: waitTime.value)).then((_) async {

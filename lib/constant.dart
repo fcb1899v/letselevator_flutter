@@ -40,8 +40,9 @@ const int max = 163; // Maximum floor (163F)
 
 // Elevator door operation timing constants
 // Controls the timing of door opening, closing, and waiting periods
-const int initialOpenTime = 10; // Door opening duration in seconds
-const int initialWaitTime = 2;  // Wait time after door opens in seconds
+const int carCallOpenTime = 3;    // Seconds the doors stay open after a stop for a car call
+const int emergencyWaitTime = 10; // Seconds of pause before the return to 1F
+const int initialWaitTime = 2;    // Wait time after door opens in seconds
 const int flashTime = 500;      // Flash animation duration in milliseconds
 const int operationTime = 300;  // Operation button duration in milliseconds
 
