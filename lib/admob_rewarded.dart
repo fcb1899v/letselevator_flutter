@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'extension.dart';
 import 'constant.dart';
+import 'admob_banner.dart' show initializeMobileAds;
 
 // ===== useRewardedAd: consent gated rewarded ad =====
 // Requests sit behind canRequestAds; prepare runs the consent flow so no press is silent
@@ -107,7 +108,9 @@ RewardedAdHandle useRewardedAd() {
     final joined = joinLoadInFlight();
     if (joined != null) return joined;
     if (!await ConsentInformation.instance.canRequestAds()) return null;
-    // Callers race across that await.
+    // Started before the checks below, so no claim is held across this await; null means the start failed.
+    if (await initializeMobileAds() == null) return null;
+    // Callers race across those awaits.
     // The state can have moved while this one was suspended, so the checks run again.
     if (cancelToken.isCompleted) return null;
     if (rewardedAd.value != null) return rewardedAd.value;

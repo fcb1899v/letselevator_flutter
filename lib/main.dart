@@ -16,7 +16,6 @@ import 'firebase_options.dart';
 import 'games_manager.dart';
 import 'constant.dart';
 import 'extension.dart';
-import 'admob_banner.dart';
 import 'homepage.dart';
 import 'splash_hold.dart';
 import 'buttons.dart';
@@ -186,6 +185,7 @@ Future<void> main() async {
   _overrideBackgroundStyle = savedBackgroundStyle;
   _overrideBestScore = savedBestScore;
   "Launch: runApp at ${launchClock.elapsedMilliseconds} ms".debugPrint();
+  // The Mobile Ads SDK starts at the first banner or rewarded ad load, once canRequestAds allows it.
   runApp(ProviderScope(
     overrides: [
       floorNumbersProvider.overrideWith(FloorNumbersNotifier.new),
@@ -198,9 +198,6 @@ Future<void> main() async {
     ],
     child: const MyApp())
   );
-  // --- Mobile Ads Initialization ---
-  // Initialize Google Mobile Ads for monetization
-  await initializeMobileAds();
   // --- Privacy Configuration --- no ATT call here: on iOS the UMP form raises the system ATT prompt itself.
   // Asking again showed a second explainer.
 }

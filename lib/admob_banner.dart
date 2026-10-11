@@ -12,7 +12,7 @@ import 'plan_provider.dart';
 import 'splash_hold.dart';
 import 'analytics_manager.dart';
 
-// Shared one-shot start of the Mobile Ads SDK: main() starts it, and the banner waits on the same future.
+// Shared one-shot start of the Mobile Ads SDK, called by every ad load after canRequestAds.
 // Dropped on failure so a later request can retry; returns null, never throws.
 Future<InitializationStatus?>? _mobileAdsInitialization;
 
