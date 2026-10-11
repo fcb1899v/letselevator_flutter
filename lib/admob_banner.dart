@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +9,7 @@ import 'extension.dart';
 import 'main.dart';
 import 'constant.dart';
 import 'plan_provider.dart';
+import 'splash_hold.dart';
 import 'analytics_manager.dart';
 
 // Shared one-shot start of the Mobile Ads SDK: main() starts it, and the banner waits on the same future.
@@ -160,27 +162,33 @@ class AdBannerWidget extends HookConsumerWidget {
       if (!hasWidth.value) return null;
       if (isPremium) return null;
       final slotWidth = slotWidthRef.value;
-      // Last session's consent is on the device, so this runs alongside the update below.
-      requestAdIfAllowed(slotWidth);
-      ConsentInformation.instance.requestConsentInfoUpdate(ConsentRequestParameters(
-        // consentDebugSettings: ConsentDebugSettings(
-        //   debugGeography: DebugGeography.debugGeographyEea,
-        //   testIdentifiers: testIdentifiers,
-        // ),
-      ), () async {
-        // The SDK decides whether a form is required, loads and presents it.
-        // Doing that by hand re-implements rules Google changes.
-        await ConsentForm.loadAndShowConsentFormIfRequired((formError) async {
-          if (formError != null) {
-            "formError: ${formError.errorCode}: ${formError.message}".debugPrint();
-          }
+      // The ad request and the consent form wait for the launch splash to go, so neither starts under it.
+      Future<void> startAds() async {
+        await splashHold.whenRemoved();
+        if (!context.mounted) return;
+        // Last session's consent is on the device, so this runs alongside the update below.
+        requestAdIfAllowed(slotWidth);
+        ConsentInformation.instance.requestConsentInfoUpdate(ConsentRequestParameters(
+          // consentDebugSettings: ConsentDebugSettings(
+          //   debugGeography: DebugGeography.debugGeographyEea,
+          //   testIdentifiers: testIdentifiers,
+          // ),
+        ), () async {
+          // The SDK decides whether a form is required, loads and presents it.
+          // Doing that by hand re-implements rules Google changes.
+          await ConsentForm.loadAndShowConsentFormIfRequired((formError) async {
+            if (formError != null) {
+              "formError: ${formError.errorCode}: ${formError.message}".debugPrint();
+            }
+            await requestAdIfAllowed(slotWidth);
+          });
+        }, (FormError error) async {
+          // Do not stop on failure: consent from an earlier session can still let canRequestAds say yes.
+          "error: ${error.errorCode}: ${error.message}".debugPrint();
           await requestAdIfAllowed(slotWidth);
         });
-      }, (FormError error) async {
-        // Do not stop on failure: consent from an earlier session can still let canRequestAds say yes.
-        "error: ${error.errorCode}: ${error.message}".debugPrint();
-        await requestAdIfAllowed(slotWidth);
-      });
+      }
+      unawaited(startAds());
       "bannerAd: ${bannerAd.value}".debugPrint();
       return () => bannerAd.value?.dispose();      // Dispose ad on unmount
     }, [hasWidth.value]);

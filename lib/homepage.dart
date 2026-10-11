@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:vibration/vibration.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'splash_hold.dart';
 import 'common_widget.dart';
 import 'extension.dart';
 import 'constant.dart';
@@ -139,7 +139,8 @@ class HomePage extends HookConsumerWidget {
         "Launch: first frame rasterized at ${launchClock.elapsedMilliseconds} ms".debugPrint());
       WidgetsBinding.instance.addPostFrameCallback((_) {
         // The frame is built, so the splash is released now: holding it until TTS and sign-in would leave a blank launch.
-        FlutterNativeSplash.remove();
+        // Not awaited: the flows below start at once, and the splash goes once 3 s have passed.
+        unawaited(splashHold.removeWhenReady());
         // Independent flows: none waits on another, and each handles its own errors
         unawaited(warmUpSound());
         unawaited(syncGames());

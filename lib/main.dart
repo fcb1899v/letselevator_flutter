@@ -2,6 +2,7 @@
 // Riverpod providers, Firebase and ads initialization, theme, localization, routing
 
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -17,6 +18,7 @@ import 'constant.dart';
 import 'extension.dart';
 import 'admob_banner.dart';
 import 'homepage.dart';
+import 'splash_hold.dart';
 import 'buttons.dart';
 import 'plan_provider.dart';
 import 'settings.dart';
@@ -135,7 +137,13 @@ Future<void> main() async {
   launchClock.start();
   // Initialize Flutter bindings for platform integration
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+  splashHold.start();
+  // iOS keeps the native splash; Android draws SplashOverlay as the first Flutter frame instead
+  if (Platform.isAndroid) {
+    await splashHold.loadImage();
+  } else {
+    FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+  }
   // --- Device Configuration ---
   // Set portrait orientation for consistent UI layout
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
@@ -207,7 +215,7 @@ class MyApp extends StatelessWidget {
     // Disable text scaling for consistent UI layout
     builder: (BuildContext context, Widget? child) => MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1)),
-      child: child!,
+      child: SplashOverlay(child: child!),
     ),
     // --- Localization Configuration ---
     // Set up multi-language support with delegates and locales
