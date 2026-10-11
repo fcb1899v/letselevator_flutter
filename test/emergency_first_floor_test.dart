@@ -1,5 +1,6 @@
 // A long press on the alert button that lands while the car passes 1F must still end the emergency.
 // The ride goes B12 to 7F; the press starts at B1, so it is judged while the display shows 1.
+// The next ride then starts at 1F, so a long press just after leaving 1F is too close to its start for an emergency.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -123,9 +124,21 @@ void main() {
     await _pumpFor(tester, const Duration(seconds: 40));
     expect(spoken.any((s) => s.contains("Returning to the first floor")), isTrue);
 
-    // Recovered: a floor button moves the car again
+    // The ride now starts at 1F, so a long press just after leaving it is too close to the start for an emergency
+    final stops = spoken.where((s) => s.contains("Emergency stop")).length;
+    await tester.tap(_floorButton("B12"));
+    expect(await _waitDisplay(tester, "B1", limit: const Duration(seconds: 60)), isTrue, reason: "the car leaves 1F downward");
+    final early = await tester.startGesture(tester.getCenter(_alertButton()));
+    await _pumpFor(tester, const Duration(milliseconds: 520));
+    await early.up();
+    await _pumpFor(tester, const Duration(seconds: 3));
+    expect(spoken.where((s) => s.contains("Emergency stop")).length, stops, reason: "the car is still near 1F, where this ride began");
+    expect(await _waitDisplay(tester, "B12", limit: const Duration(seconds: 90)), isTrue, reason: "the car carries on to B12");
+    await _pumpFor(tester, const Duration(seconds: 15));
+
+    // A further ride from B12 runs as usual
     await tester.tap(_floorButton("6"));
-    expect(await _waitDisplay(tester, "6", limit: const Duration(seconds: 60)), isTrue, reason: "the car answers after the emergency");
+    expect(await _waitDisplay(tester, "6", limit: const Duration(seconds: 60)), isTrue, reason: "the car rides on from B12");
     await _pumpFor(tester, const Duration(seconds: 30));
   });
 }
