@@ -1,19 +1,23 @@
-// AnalyticsManager: the purchase funnel, locked feature -> offer -> started -> purchased.
+// AnalyticsManager: the purchase funnel, locked feature -> offer -> started -> purchased, with cancelled and failed as the ways out.
 // Funnel event and parameter names match NEO exactly; renaming one here splits the funnel in two.
 
 import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:flutter/foundation.dart';
 import 'extension.dart';
 
 class AnalyticsManager {
 
-  static final FirebaseAnalytics _analytics = FirebaseAnalytics.instance;
+  /// The real sender, replaced in tests with a recorder, since widget tests never start Firebase
+  @visibleForTesting
+  static Future<void> Function(String name, Map<String, Object>? parameters) send =
+      (name, parameters) => FirebaseAnalytics.instance.logEvent(name: name, parameters: parameters);
 
   // --- Internal Helper ---
 
   /// Log an event and swallow any failure so analytics never breaks the app
   static Future<void> _log(String name, [Map<String, Object>? params]) async {
     try {
-      await _analytics.logEvent(name: name, parameters: params);
+      await send(name, params);
       "Analytics: $name ${params ?? ""}".debugPrint();
     } catch (e) {
       "Analytics error: $name: $e".debugPrint();
@@ -62,6 +66,17 @@ class AnalyticsManager {
   /// Log a completed purchase
   static Future<void> upgradePurchased(String source) =>
       _log("upgrade_purchased", {"source": source});
+
+  /// Log that the user closed the store sheet without buying
+  static Future<void> upgradeCancelled(String source) =>
+      _log("upgrade_cancelled", {"source": source});
+
+  /// Log a purchase or restore that threw, with a short fixed reason
+  static Future<void> upgradeFailed({
+    required String source,
+    required String flow,
+    required String reason,
+  }) => _log("upgrade_failed", {"source": source, "flow": flow, "reason": reason});
 
   /// Log a restore attempt and whether it granted the entitlement
   static Future<void> upgradeRestored(bool isPremium) =>
