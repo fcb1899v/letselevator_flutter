@@ -501,7 +501,7 @@ class HomePage extends HookConsumerWidget {
                       Listener(
                         onPointerDown: (_) => floorSelected(col.value, floorStops.toReversedMatrix(4)[row.key][col.key]),
                         child: Semantics(
-                          // Keeps the tap action that screen readers use, since the gesture detector no longer has onTap
+                          // Keeps the tap action that screen readers use, because the gesture detector has no onTap
                           onTap: () => floorSelected(col.value, floorStops.toReversedMatrix(4)[row.key][col.key]),
                           child: GestureDetector(
                             onLongPress: () => floorCanceled(col.value),
