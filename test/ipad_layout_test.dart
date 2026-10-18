@@ -87,7 +87,7 @@ void main() {
     for (final locale in AppLocalizations.supportedLocales) {
       testWidgets("premium page: ${entry.key} ${locale.languageCode} price='$price'", (tester) async {
         await _pump(tester, size, locale, price,
-          PremiumPage(price: price, onBuy: () async {}, onRestore: () async {}));
+          PremiumPage(price: price, onBuy: () async {}, onRestore: () async {}, isPremium: () => false));
         expect(tester.takeException(), isNull);
         // Buy and Restore are on screen as the page opens, with no scrolling
         final buy = tester.getRect(find.byKey(const Key('settingsPadlock')));
