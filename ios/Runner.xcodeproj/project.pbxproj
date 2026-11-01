@@ -134,6 +134,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
 			buildPhases = (
+				92AC7A0DF1624762BA880742 /* Verify release defines */,
 				9740EEB61CF901F6004384FC /* Run Script */,
 				97C146EA1CF9000F007C117D /* Sources */,
 				97C146EB1CF9000F007C117D /* Frameworks */,
@@ -227,6 +228,21 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "/bin/sh \"$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh\" embed_and_thin";
+		};
+		92AC7A0DF1624762BA880742 /* Verify release defines */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Verify release defines";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Production ad unit ids come only from --dart-define-from-file; debug-only values must never reach a release.\n[ \"$CONFIGURATION\" = \"Release\" ] || exit 0\ndefines=$(echo \"${DART_DEFINES:-}\" | tr ',' '\\n' | while read -r d; do [ -n \"$d\" ] && echo \"$d\" | base64 --decode && echo; done)\nfor key in IOS_BANNER_UNIT_ID IOS_REWARDED_UNIT_ID; do\n  echo \"$defines\" | grep -q \"^${key}=.\" || { echo \"error: Release: --dart-define-from-file gave no ${key}.\"; exit 1; }\ndone\nif echo \"$defines\" | grep -q '^APPCHECK_'; then echo \"error: Release: App Check debug values must not be passed to a release build.\"; exit 1; fi";
 		};
 		9740EEB61CF901F6004384FC /* Run Script */ = {
 			isa = PBXShellScriptBuildPhase;
