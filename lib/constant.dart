@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 // ===== APP CONFIGURATION =====
 
@@ -491,7 +492,7 @@ const List<Color> numberColorList = [
 const int inlineBannerMaxHeight = 90;
 
 // --- AdMob demo ad units --- public constants published by Google, not secrets.
-// Debug and profile builds use these, so a missing define cannot break them.
+// Debug and profile builds use these, so a missing assets/.env key cannot break them.
 // Adaptive banners need their own unit.
 const String androidBannerTestId = "ca-app-pub-3940256099942544/9214589741";
 const String iosBannerTestId = "ca-app-pub-3940256099942544/2435281174";
@@ -506,23 +507,17 @@ const int bannerRetryMaxSec = 300;
 // No interstitial demo units: admob_interstitial.dart is commented out in full.
 // Put them back alongside the code if interstitials ever return
 
-// Production ad unit ids arrive only through --dart-define-from-file on release builds.
-const String _iosBannerUnitId = String.fromEnvironment('IOS_BANNER_UNIT_ID');
-const String _androidBannerUnitId = String.fromEnvironment('ANDROID_BANNER_UNIT_ID');
-const String _iosRewardedUnitId = String.fromEnvironment('IOS_REWARDED_UNIT_ID');
-const String _androidRewardedUnitId = String.fromEnvironment('ANDROID_REWARDED_UNIT_ID');
-
 /// Which ad unit each placement asks for, resolved here so both placements agree.
-/// Release builds take the production ids from --dart-define-from-file.
+/// Release builds read the production ids from assets/.env, and the release build stops if one is missing or a demo id.
 /// Debug and profile builds return Google's public demo units.
 String bannerAdUnitID =
-  (kReleaseMode && (Platform.isIOS || Platform.isMacOS)) ? _iosBannerUnitId:
-  (kReleaseMode) ? _androidBannerUnitId:
+  (kReleaseMode && (Platform.isIOS || Platform.isMacOS)) ? dotenv.get("IOS_BANNER_UNIT_ID"):
+  (kReleaseMode) ? dotenv.get("ANDROID_BANNER_UNIT_ID"):
   (Platform.isIOS || Platform.isMacOS) ? iosBannerTestId:
   androidBannerTestId;
 
 String rewardedAdUnitID =
-  (kReleaseMode && (Platform.isIOS || Platform.isMacOS)) ? _iosRewardedUnitId:
-  (kReleaseMode) ? _androidRewardedUnitId:
+  (kReleaseMode && (Platform.isIOS || Platform.isMacOS)) ? dotenv.get("IOS_REWARDED_UNIT_ID"):
+  (kReleaseMode) ? dotenv.get("ANDROID_REWARDED_UNIT_ID"):
   (Platform.isIOS || Platform.isMacOS) ? iosRewardedTestId:
   androidRewardedTestId;

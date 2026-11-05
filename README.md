@@ -80,20 +80,18 @@ flutter pub get
 **Environment variables.** Copy `assets/.env_example` to `assets/.env` and fill in the values.
 The template lists every key with what it is for, and is the one place that list is maintained.
 `pubspec.yaml` declares `assets/.env`, so the file has to exist or the build fails.
-Ad unit ids are not in this file: debug builds use Google's demo ad units, and release builds take the production ids from a separate file (see **Ad unit ids** below).
+Release builds read the production AdMob ad unit ids from this file, and debug and profile builds use Google's demo ad units (see **Ad unit ids** below).
 
 **Android signing, release only.** The signing file lives outside the repository, at `~/key/keystore/key.properties` or at the path in the `ANDROID_KEY_PROPERTIES` environment variable.
 Use `android/key.properties.example` as the template.
 Nothing in it ships inside the app, and the two passwords are real secrets: together with the keystore they let anyone publish an update Play accepts as coming from you.
 Keep the keystore outside the repository and back both up.
 Only release builds read this file, so debug, profile, `flutter test` and `flutter analyze` do not need it.
-Build the release with `flutter build appbundle --dart-define-from-file=<ad-unit-file>`, where the ad unit file is the one described next.
+Build the release with `flutter build appbundle`.
 If you run Gradle yourself, give the full task name `assembleRelease` or `bundleRelease`, because an abbreviation such as `bR` stops the build.
 A release build stops with a reason if the file cannot be read, a value is missing, or `storeFile` is not an absolute path.
 
-**Ad unit ids, release only.** The production AdMob ad unit ids, for the banner and the rewarded ad, are not in the repository or in `assets/.env`.
-Keep them in a file outside the repository and pass it to every release build with `--dart-define-from-file`.
-The file holds one `KEY=value` line per id:
+**Ad unit ids, release only.** Release builds read the production AdMob banner and rewarded ad unit ids from `assets/.env`:
 
 ```text
 ANDROID_BANNER_UNIT_ID=<your Android banner ad unit id>
@@ -102,15 +100,11 @@ IOS_BANNER_UNIT_ID=<your iOS banner ad unit id>
 IOS_REWARDED_UNIT_ID=<your iOS rewarded ad unit id>
 ```
 
-```bash
-flutter build appbundle --dart-define-from-file=<ad-unit-file>
-flutter build ios --release --dart-define-from-file=<ad-unit-file>
-```
-
-A release build stops with a reason if either id for its platform is missing, or if any key starting with `APPCHECK_` is passed.
-Gradle runs this check for Android, and the Xcode build phase `Verify release defines` runs it for iOS.
-An Xcode archive uses the defines of the last `flutter` command, so run `flutter build ios --release --dart-define-from-file=<ad-unit-file>` right before archiving.
-Debug and profile builds use Google's demo banner and rewarded units and need nothing passed.
+A release build stops with a reason if either id for its platform is missing, is not an ad unit id, or is one of Google's demo units (publisher `ca-app-pub-3940256099942544`).
+It also stops if `assets/.env` holds a key starting with `APPCHECK_`, or if one is passed with `--dart-define` or `--dart-define-from-file`.
+Gradle runs these checks for Android, and the Xcode build phase `Verify release config` runs them for iOS.
+An Xcode archive uses the defines of the last `flutter` command, so run `flutter build ios --release` right before archiving.
+Debug and profile builds use Google's demo banner and rewarded units and ignore these keys.
 The demo unit for an inline adaptive request is not the same id as the fixed-size one (`lib/constant.dart`).
 No interstitial id is needed, because `lib/admob_interstitial.dart` is commented out in full.
 
@@ -266,16 +260,16 @@ flutter test      # expected: All tests passed!
 
 ### Build
 
-Release builds need the ad unit file, and Android release builds also need the signing file, both described in **Configuration Files Setup**.
+Release builds read the ad unit ids from `assets/.env`, and Android release builds also need the signing file, both described in **Configuration Files Setup**.
 ```bash
 # Android APK
-flutter build apk --dart-define-from-file=<ad-unit-file>
+flutter build apk
 
 # Android App Bundle
-flutter build appbundle --dart-define-from-file=<ad-unit-file>
+flutter build appbundle
 
 # iOS
-flutter build ios --release --dart-define-from-file=<ad-unit-file>
+flutter build ios --release
 ```
 
 ## 📄 License
