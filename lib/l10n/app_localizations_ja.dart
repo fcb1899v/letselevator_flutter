@@ -78,25 +78,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeBasementNumber => '地下階数の変更';
 
   @override
-  String get rooftop => '屋上です。　';
+  String get rooftop => '屋上階です。　';
 
   @override
-  String get vip => 'VIP階です。　';
+  String get vip => 'VIPルーム階です。　';
 
   @override
-  String get spa => '温泉です。　';
+  String get spa => '温泉階です。　';
 
   @override
-  String get parking => '駐車場です。　';
+  String get parking => '駐車場階です。　';
 
   @override
   String get platform => 'ホーム階です。　';
 
   @override
-  String get paradise => '楽園です。　';
+  String get paradise => '楽園階です。　';
 
   @override
-  String get dog => '犬です。　';
+  String get dog => '犬階です。　';
 
   @override
   String get unlock => '解放';
