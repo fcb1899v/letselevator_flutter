@@ -179,4 +179,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get premiumUnavailable =>
       'Las compras no están disponibles.\nInténtalo de nuevo más tarde.';
+
+  @override
+  String get promoTitle => 'Nuestra nueva app';
+
+  @override
+  String get promoAdventureName => 'LETS ELEVATOR ADVENTURE';
+
+  @override
+  String get promoStoreButton => 'Ver en la tienda';
 }

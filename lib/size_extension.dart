@@ -11,15 +11,14 @@ extension SizeExt on BuildContext {
   double circleSize() => ((height() > width()) ? width(): height()) * 0.1;
   double circleStrokeWidth() => ((height() > width()) ? width(): height()) * 0.012;
 
-  /// The purchase tile is the fifth, alone on its own row and centred.
-  /// It is dropped once premium is owned or while no store price is known
+  /// Rows of menu tiles: three per row with the purchase tile, two per row without.
+  /// The purchase tile is dropped once premium is owned or while no store price is known
   List<List<String>> menuButtons(
     bool isHome, bool isShimada, bool isGamesSignIn, bool hasPurchase,
-  ) => [
-    [isHome.modeChangeButton(isShimada), isHome.modeChallengeButton(isGamesSignIn)],
-    [settingsButton, aboutShimadaButton],
-    if (hasPurchase) [purchaseButton],
-  ];
+  ) => menuTileRows(
+    isHome.modeChangeButton(isShimada), isHome.modeChallengeButton(isGamesSignIn),
+    hasPurchase,
+  );
 
   // --- Responsive Design ---
   // Core responsive sizing utilities for adaptive layouts across different devices
@@ -86,12 +85,30 @@ extension SizeExt on BuildContext {
   // Main menu screen layout with app bar, buttons, and external links
   double menuAppBarHeight() => height() * 0.07;
   double menuAppBarFontSize() => height() * 0.032;
-  double menuButtonSize() => widthResponsible() * 0.33;
+  // Three tiles per row with the purchase tile, so each tile is a little smaller
+  double menuButtonSize(bool hasPurchase) => widthResponsible() * (hasPurchase ? 0.30: 0.33);
   double menuButtonMargin() => responsible() * 0.035;
   double menuLinksLogoSize() => widthResponsible() * 0.16;
   double menuLinksTitleSize() => widthResponsible() * 0.025;
   double menuLinksTitleMargin() => widthResponsible() * 0.02;
   double menuLinksMargin() => widthResponsible() * 0.04;
+
+  // --- Promo Banner Layout ---
+  // Menu notice for the new app: every size is a fraction of widthResponsible()
+  double promoBannerWidth() => widthResponsible() * 0.95;
+  double promoBannerMinHeight() => widthResponsible() * 0.2732;
+  double promoBannerMaxHeight() => widthResponsible() * 0.3059;
+  double promoBannerBorderWidth() => widthResponsible() * 0.006;
+  double promoBannerPadding() => widthResponsible() * 0.019;
+  double promoBannerRadius() => widthResponsible() * 0.026;
+  double promoVideoRadius() => widthResponsible() * 0.008;
+  double promoVideoTextGap() => widthResponsible() * 0.025;
+  double promoTitleFontSize() => widthResponsible() * 0.032;
+  double promoLineGap() => widthResponsible() * 0.010;
+  double promoButtonHeight() => widthResponsible() * 0.065;
+  double promoButtonFontSize() => widthResponsible() * 0.032;
+  double promoButtonArrowInset() => widthResponsible() * 0.020;
+  double promoNameFontSize(double textWidth) => textWidth / 11.5;
 
   // --- Settings Layout ---
   // Divider: Visual separators between settings sections
@@ -221,3 +238,20 @@ extension SizeExt on BuildContext {
   double dividerHeight() => height() * 0.72;
   double dividerMargin() => widthResponsible() * 0.03;
 }
+
+/// Menu tiles in display order, cut into rows: three per row with the purchase tile, two without.
+List<List<String>> menuTileRows(String modeTile, String challengeTile, bool hasPurchase) {
+  final tiles = [
+    modeTile, challengeTile, settingsButton, aboutShimadaButton,
+    if (hasPurchase) purchaseButton,
+  ];
+  final perRow = hasPurchase ? 3: 2;
+  return [
+    for (var i = 0; i < tiles.length; i += perRow)
+      tiles.sublist(i, (i + perRow) < tiles.length ? i + perRow: tiles.length),
+  ];
+}
+
+/// The number pressedMenuLink takes for the tile at [row] and [col]: the tiles before it, counted across the rows.
+int menuTileIndex(List<List<String>> rows, int row, int col) =>
+    rows.take(row).fold(0, (sum, r) => sum + r.length) + col;

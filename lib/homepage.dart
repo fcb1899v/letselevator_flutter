@@ -17,6 +17,8 @@ import 'main.dart';
 import 'menu.dart';
 import 'audio_manager.dart';
 import 'tts_manager.dart';
+import 'promo/promo_prefs.dart';
+import 'promo/promo_session.dart';
 
 class HomePage extends HookConsumerWidget {
   const HomePage({super.key});
@@ -147,6 +149,7 @@ class HomePage extends HookConsumerWidget {
         unawaited(syncGames());
         unawaited(prefetchPrice());
         unawaited(verifyPremium());
+        unawaited(PromoSession.start(isPremium: () => ref.read(planProvider).isPremium));
       });
       return null;
     }, []);
@@ -197,6 +200,7 @@ class HomePage extends HookConsumerWidget {
               isEmergency.value = false;
               audioManager.playEffectSound(asset: openSound, volume: 1.0);
               isDoorState.value = openingState;
+              unawaited(PromoPrefs.incrementRideCount());
               "isDoorState: ${isDoorState.value}".debugPrint();
             }
           }
@@ -232,6 +236,7 @@ class HomePage extends HookConsumerWidget {
               isEmergency.value = false;
               audioManager.playEffectSound(asset: openSound, volume: 1.0);
               isDoorState.value = openingState;
+              unawaited(PromoPrefs.incrementRideCount());
               "isDoorState: ${isDoorState.value}".debugPrint();
             }
           }

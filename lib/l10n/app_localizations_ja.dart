@@ -175,4 +175,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get premiumUnavailable => 'いま購入手続きを開始できません。\n時間をおいてもう一度お試しください。';
+
+  @override
+  String get promoTitle => '新作アプリのお知らせ';
+
+  @override
+  String get promoAdventureName => 'レッツ・エレベーター・アドベンチャー';
+
+  @override
+  String get promoStoreButton => 'ストアで見る';
 }

@@ -22,6 +22,7 @@ dependencies:
   # Firebase Analytics
   firebase_core: 4.14.0
   firebase_analytics: 12.5.0
+  firebase_remote_config: 6.6.0
   # App Icon
   cupertino_icons: ^2.0.0
   flutter_svg: ^2.3.0
@@ -133,6 +134,7 @@ flutter:
     - assets/images/button/
     - assets/images/settings/
     - assets/.env
+    - assets/images/promo/
 
   fonts:
     #For title font

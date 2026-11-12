@@ -62,5 +62,9 @@
   "premiumThanks" : "ありがとうございます！すべて解放されました。",
   "premiumFailed" : "購入を完了できませんでした。",
   "premiumRestoreFailed" : "復元できる購入が見つかりませんでした。",
-  "premiumUnavailable" : "いま購入手続きを開始できません。\n時間をおいてもう一度お試しください。"
+  "premiumUnavailable" : "いま購入手続きを開始できません。\n時間をおいてもう一度お試しください。",
+
+  "promoTitle" : "新作アプリのお知らせ",
+  "promoAdventureName" : "レッツ・エレベーター・アドベンチャー",
+  "promoStoreButton" : "ストアで見る"
 }

@@ -176,4 +176,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get premiumUnavailable => '지금은 구매를 진행할 수 없습니다.\n잠시 후 다시 시도해 주세요.';
+
+  @override
+  String get promoTitle => '신작 앱 출시';
+
+  @override
+  String get promoAdventureName => '렛츠 엘리베이터 어드벤처';
+
+  @override
+  String get promoStoreButton => '스토어에서 보기';
 }

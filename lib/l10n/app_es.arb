@@ -62,5 +62,9 @@
   "premiumThanks" : "¡Gracias! Todo está desbloqueado.",
   "premiumFailed" : "No se pudo completar la compra.",
   "premiumRestoreFailed" : "No se encontró ninguna compra para restaurar.",
-  "premiumUnavailable" : "Las compras no están disponibles.\nInténtalo de nuevo más tarde."
+  "premiumUnavailable" : "Las compras no están disponibles.\nInténtalo de nuevo más tarde.",
+
+  "promoTitle" : "Nuestra nueva app",
+  "promoAdventureName" : "LETS ELEVATOR ADVENTURE",
+  "promoStoreButton" : "Ver en la tienda"
 }

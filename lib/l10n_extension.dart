@@ -92,6 +92,10 @@ extension L10nContextExt on BuildContext {
   // Shown when the offer cannot be made at all (no offering, unapproved product, no network).
   // Distinct from premiumFailed(): nobody has tried to buy anything yet.
   String premiumUnavailable() => AppLocalizations.of(this)!.premiumUnavailable;
+  // Cross-promo notice for the new app, shown in the menu.
+  String promoTitle() => AppLocalizations.of(this)!.promoTitle;
+  String promoAdventureName() => AppLocalizations.of(this)!.promoAdventureName;
+  String promoStoreButton() => AppLocalizations.of(this)!.promoStoreButton;
 
   // --- Menu and Navigation ---
   // Menu system localization

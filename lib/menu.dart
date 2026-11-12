@@ -18,6 +18,9 @@ import 'main.dart';
 import 'homepage.dart';
 import 'plan_provider.dart';
 import 'premium_page.dart';
+import 'promo/promo_banner.dart';
+import 'promo/promo_config.dart';
+import 'promo/promo_session.dart';
 import 'purchase_manager.dart';
 import 'settings.dart';
 
@@ -189,6 +192,29 @@ class MenuPage extends HookConsumerWidget {
 
     // --- UI Layout ---
     // Main menu interface layout with responsive design
+    final menuRows = context.menuButtons(isHome, isShimada, isGamesSignIn, hasPurchase);
+
+    // The tile grid, shared by both layouts below
+    Widget tileGrid() => SizedBox(width: context.width(),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ...menuRows.asMap().entries.map((row) => Column(children: [
+          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: row.value.asMap().entries.map((col) => Row(children: [
+              GestureDetector(
+                onTap: () =>  pressedMenuLink(menuTileIndex(menuRows, row.key, col.key)),
+                child: SizedBox(
+                  width: context.menuButtonSize(hasPurchase),
+                  height: context.menuButtonSize(hasPurchase),
+                  child: Image.asset(col.value),
+                ),
+              ),
+            ])).toList(),
+          ),
+          if (row.key < menuRows.length - 1) SizedBox(height: context.menuButtonMargin()),
+        ])),
+      ]),
+    );
+
     return Scaffold(
       backgroundColor: blackColor,
       appBar: menu.menuAppBar(),
@@ -205,28 +231,44 @@ class MenuPage extends HookConsumerWidget {
             ),
             // Main content container with menu buttons and links
             Column(children: [
-              // The fifth tile (purchase) made the grid taller than a 667 screen leaves, so it scales down.
-              // The width is pinned so spaceEvenly can spread the rows across the screen.
-              Expanded(child: FittedBox(fit: BoxFit.scaleDown,
-                child: SizedBox(width: context.width(),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-              ...context.menuButtons(isHome, isShimada, isGamesSignIn, hasPurchase).asMap().entries.map((row) => Column(children: [
-                Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: row.value.asMap().entries.map((col) => Row(children: [
-                    GestureDetector(
-                      onTap: () =>  pressedMenuLink(2 * row.key + col.key),
-                      child: SizedBox(
-                        width: context.menuButtonSize(),
-                        height: context.menuButtonSize(),
-                        child: Image.asset(col.value),
-                      ),
-                    ),
-                  ])).toList(),
-                ),
-                if (row.key < (hasPurchase ? 2 : 1)) SizedBox(height: context.menuButtonMargin()),
-              ])),
-              ]),
-              ))),
+              // Three tiles per row with the purchase tile. The tiles keep their size and place.
+              // The notice takes the free strip under them; if the strip is short, the grid moves up by the rest.
+              Expanded(child: ValueListenableBuilder<bool>(
+                valueListenable: PromoSession.adventureInstalled,
+                builder: (_, installed, _) => LayoutBuilder(builder: (context, c) {
+                  final n = menuRows.length;
+                  final gridHeight = context.menuButtonSize(hasPurchase) * n
+                      + context.menuButtonMargin() * (n - 1);
+                  final free = c.maxHeight - gridHeight;
+                  final gap = context.menuButtonMargin() / 2;
+                  final noticeRoom = free - 2.5 * gap;
+                  final showNotice = PromoSession.platformEnabled()
+                      && PromoConfig.menuEnabled
+                      && !installed
+                      && noticeRoom >= context.promoBannerMinHeight();
+                  if (!showNotice) {
+                    return FittedBox(fit: BoxFit.scaleDown, child: tileGrid());
+                  }
+                  final maxHeight = context.promoBannerMaxHeight();
+                  final noticeHeight = noticeRoom < maxHeight ? noticeRoom : maxHeight;
+                  final minBelow = noticeHeight + 2 * gap;
+                  final below = free / 2 > minBelow ? free / 2 : minBelow;
+                  final above = free - below;
+                  return Column(children: [
+                    SizedBox(height: above),
+                    tileGrid(),
+                    SizedBox(height: below, child: Center(child: PromoMenuBanner(
+                      key: const ValueKey('promoMenuBanner'),
+                      height: noticeHeight,
+                      isPremium: isPremium,
+                      patterns: PromoConfig.videoPatterns,
+                      firstPattern: PromoSession.nextPattern ?? PromoConfig.videoPatterns.first,
+                      stillOnly: !PromoConfig.videoEnabled,
+                      onNextPattern: (p) => PromoSession.nextPattern = p,
+                    ))),
+                  ]);
+                }),
+              )),
               // --- Bottom Navigation Links ---
               // External links and social media navigation
               menu.menuBottomLinks(),

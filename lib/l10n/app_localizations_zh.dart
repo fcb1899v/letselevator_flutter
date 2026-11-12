@@ -174,4 +174,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get premiumUnavailable => '目前无法进行购买。\n请稍后再试。';
+
+  @override
+  String get promoTitle => '新应用上线';
+
+  @override
+  String get promoAdventureName => '操作乐趣电梯冒险';
+
+  @override
+  String get promoStoreButton => '在应用商店中查看';
 }

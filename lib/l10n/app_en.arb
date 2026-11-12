@@ -62,5 +62,12 @@
   "premiumThanks" : "Thank you! Everything is unlocked.",
   "premiumFailed" : "The purchase could not be completed.",
   "premiumRestoreFailed" : "No purchase was found to restore.",
-  "premiumUnavailable" : "Purchases are unavailable right now.\nPlease try again later."
+  "premiumUnavailable" : "Purchases are unavailable right now.\nPlease try again later.",
+
+  "promoTitle" : "Our New App",
+  "promoAdventureName" : "LETS ELEVATOR ADVENTURE",
+  "promoStoreButton" : "View in Store",
+  "@promoTitle" : { "description": "Heading of the in-app notice that introduces the new app LETS ELEVATOR ADVENTURE." },
+  "@promoAdventureName" : { "description": "Store name of the new app LETS ELEVATOR ADVENTURE. Keep as written." },
+  "@promoStoreButton" : { "description": "Button that opens the new app's store page." }
 }

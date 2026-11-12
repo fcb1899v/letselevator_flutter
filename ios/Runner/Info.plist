@@ -37,6 +37,7 @@
 	<array>
 		<string>https</string>
 		<string>http</string>
+		<string>nakajimamasao.appstudio.elevator3d</string>
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
