@@ -64,7 +64,10 @@
   "premiumRestoreFailed" : "복원할 구매 내역을 찾을 수 없습니다.",
   "premiumUnavailable" : "지금은 구매를 진행할 수 없습니다.\n잠시 후 다시 시도해 주세요.",
 
-  "promoTitle" : "신작 앱 출시",
-  "promoAdventureName" : "렛츠 엘리베이터 어드벤처",
-  "promoStoreButton" : "스토어에서 보기"
+  "promoHeading" : "추천 앱",
+  "promoBody" : "마음껏 호출하고, 타고, 버튼을 눌러 고층 빌딩에서 모험하는 정말 리얼한 3D 엘리베이터 시뮬레이터",
+  "promoBodyShort" : "정말 리얼한 3D 엘리베이터 시뮬레이터",
+  "promoButton" : "더 알아보기",
+  "promoClose" : "닫기",
+  "promoAdventureName" : "렛츠 엘리베이터 어드벤처"
 }

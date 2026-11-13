@@ -93,9 +93,13 @@ extension L10nContextExt on BuildContext {
   // Distinct from premiumFailed(): nobody has tried to buy anything yet.
   String premiumUnavailable() => AppLocalizations.of(this)!.premiumUnavailable;
   // Cross-promo notice for the new app, shown in the menu.
-  String promoTitle() => AppLocalizations.of(this)!.promoTitle;
   String promoAdventureName() => AppLocalizations.of(this)!.promoAdventureName;
-  String promoStoreButton() => AppLocalizations.of(this)!.promoStoreButton;
+  // The notice card's own texts (heading, body and short body, button, close)
+  String promoHeading() => AppLocalizations.of(this)!.promoHeading;
+  String promoBody() => AppLocalizations.of(this)!.promoBody;
+  String promoBodyShort() => AppLocalizations.of(this)!.promoBodyShort;
+  String promoButton() => AppLocalizations.of(this)!.promoButton;
+  String promoClose() => AppLocalizations.of(this)!.promoClose;
 
   // --- Menu and Navigation ---
   // Menu system localization

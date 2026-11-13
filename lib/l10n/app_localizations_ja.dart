@@ -177,11 +177,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get premiumUnavailable => 'いま購入手続きを開始できません。\n時間をおいてもう一度お試しください。';
 
   @override
-  String get promoTitle => '新作アプリのお知らせ';
+  String get promoHeading => 'おすすめ';
+
+  @override
+  String get promoBody =>
+      '好きなだけ、呼んで、乗って、ボタンを押して、高層ビルを冒険できる超リアルな3Dエレベーターシミュレーター';
+
+  @override
+  String get promoBodyShort => '超リアルな3Dエレベーターシミュレーター';
+
+  @override
+  String get promoButton => '詳しく見る';
+
+  @override
+  String get promoClose => '閉じる';
 
   @override
   String get promoAdventureName => 'レッツ・エレベーター・アドベンチャー';
-
-  @override
-  String get promoStoreButton => 'ストアで見る';
 }

@@ -64,7 +64,10 @@
   "premiumRestoreFailed" : "復元できる購入が見つかりませんでした。",
   "premiumUnavailable" : "いま購入手続きを開始できません。\n時間をおいてもう一度お試しください。",
 
-  "promoTitle" : "新作アプリのお知らせ",
-  "promoAdventureName" : "レッツ・エレベーター・アドベンチャー",
-  "promoStoreButton" : "ストアで見る"
+  "promoHeading" : "おすすめ",
+  "promoBody" : "好きなだけ、呼んで、乗って、ボタンを押して、高層ビルを冒険できる超リアルな3Dエレベーターシミュレーター",
+  "promoBodyShort" : "超リアルな3Dエレベーターシミュレーター",
+  "promoButton" : "詳しく見る",
+  "promoClose" : "閉じる",
+  "promoAdventureName" : "レッツ・エレベーター・アドベンチャー"
 }

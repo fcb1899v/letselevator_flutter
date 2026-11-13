@@ -69,4 +69,54 @@ void main() {
     await PromoPrefs.markAdventureFoundLogged();
     expect(await PromoPrefs.isAdventureFoundLogged(), isTrue);
   });
+
+  test('a close adds 1 to the dismiss count and writes the local day', () async {
+    expect(await PromoPrefs.adventureNoticeAllowed(now: DateTime(2026, 11, 13, 9)), isTrue);
+
+    final count = await PromoPrefs.recordAdventureDismiss(now: DateTime(2026, 11, 13, 23, 40));
+    expect(count, 1);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString(PromoPrefs.adventureDismissedDateKey), '2026-11-13');
+    expect(prefs.getInt(PromoPrefs.adventureDismissCountKey), 1);
+    expect(
+      await PromoPrefs.adventureNoticeAllowed(now: DateTime(2026, 11, 13, 23, 59)),
+      isFalse,
+    );
+  });
+
+  test('after a close the notice comes back on the next calendar day, even a few hours later', () async {
+    await PromoPrefs.recordAdventureDismiss(now: DateTime(2026, 11, 13, 23, 40));
+    // 00:10 the next day is only 30 minutes later, but it is a new day
+    expect(await PromoPrefs.adventureNoticeAllowed(now: DateTime(2026, 11, 14, 0, 10)), isTrue);
+  });
+
+  test('the notice stays away for the rest of the day after a close', () async {
+    await PromoPrefs.recordAdventureDismiss(now: DateTime(2026, 11, 13, 8));
+    expect(await PromoPrefs.adventureNoticeAllowed(now: DateTime(2026, 11, 13, 22)), isFalse);
+  });
+
+  test('the notice never comes back after the third close', () async {
+    await PromoPrefs.recordAdventureDismiss(now: DateTime(2026, 11, 13));
+    await PromoPrefs.recordAdventureDismiss(now: DateTime(2026, 11, 14));
+    expect(await PromoPrefs.recordAdventureDismiss(now: DateTime(2026, 11, 15)), 3);
+    expect(await PromoPrefs.adventureNoticeAllowed(now: DateTime(2026, 11, 16)), isFalse);
+    expect(await PromoPrefs.adventureNoticeAllowed(now: DateTime(2027, 6, 1)), isFalse);
+  });
+
+  test('dismissBlocks counts a day, not 24 hours, and the third close', () {
+    expect(
+      PromoPrefs.dismissBlocks(count: 1, dismissedDate: '2026-11-13', now: DateTime(2026, 11, 13, 23, 59)),
+      isTrue,
+    );
+    expect(
+      PromoPrefs.dismissBlocks(count: 1, dismissedDate: '2026-11-13', now: DateTime(2026, 11, 14)),
+      isFalse,
+    );
+    expect(PromoPrefs.dismissBlocks(count: 2, dismissedDate: '', now: DateTime(2026, 11, 14)), isFalse);
+    expect(PromoPrefs.dismissBlocks(count: 3, dismissedDate: '', now: DateTime(2026, 11, 14)), isTrue);
+  });
+
+  test('dayText writes yyyy-MM-dd with zero padding', () {
+    expect(PromoPrefs.dayText(DateTime(2026, 1, 5, 7)), '2026-01-05');
+  });
 }

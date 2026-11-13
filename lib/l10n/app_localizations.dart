@@ -430,23 +430,41 @@ abstract class AppLocalizations {
   /// **'Purchases are unavailable right now.\nPlease try again later.'**
   String get premiumUnavailable;
 
-  /// Heading of the in-app notice that introduces the new app LETS ELEVATOR ADVENTURE.
+  /// No description provided for @promoHeading.
   ///
   /// In en, this message translates to:
-  /// **'Our New App'**
-  String get promoTitle;
+  /// **'Recommended'**
+  String get promoHeading;
+
+  /// No description provided for @promoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Call it, ride it and press the buttons as much as you like on a skyscraper adventure. A realistic 3D elevator simulator.'**
+  String get promoBody;
+
+  /// No description provided for @promoBodyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'A realistic 3D elevator simulator'**
+  String get promoBodyShort;
+
+  /// No description provided for @promoButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn more'**
+  String get promoButton;
+
+  /// No description provided for @promoClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get promoClose;
 
   /// Store name of the new app LETS ELEVATOR ADVENTURE. Keep as written.
   ///
   /// In en, this message translates to:
   /// **'LETS ELEVATOR ADVENTURE'**
   String get promoAdventureName;
-
-  /// Button that opens the new app's store page.
-  ///
-  /// In en, this message translates to:
-  /// **'View in Store'**
-  String get promoStoreButton;
 }
 
 class _AppLocalizationsDelegate

@@ -89,11 +89,11 @@ void main() {
   }
 
   for (final size in _tallSizes) {
-    testWidgets("with a price, the five tiles keep full size in rows of three at ${size.width.toInt()}x${size.height.toInt()}",
+    testWidgets("with a price, the five tiles keep 0.255u size in rows of three at ${size.width.toInt()}x${size.height.toInt()}",
         (tester) async {
       await _pumpMenu(tester, size, price: "¥500");
 
-      final side = size.width * 0.30;
+      final side = (size.width < size.height / 2 ? size.width : size.height / 2) * 0.255;
       final mode = _tileRect(tester, modeShimadaButton);
       final challenge = _tileRect(tester, mode1000Button);
       final settings = _tileRect(tester, settingsButton);
@@ -113,11 +113,11 @@ void main() {
       expect(about.left, lessThan(purchase.left));
     });
 
-    testWidgets("without a price, the four tiles keep 33% size in rows of two at ${size.width.toInt()}x${size.height.toInt()}",
+    testWidgets("without a price, the four tiles keep 0.255u size in rows of two at ${size.width.toInt()}x${size.height.toInt()}",
         (tester) async {
       await _pumpMenu(tester, size, price: "");
 
-      final side = size.width * 0.33;
+      final side = (size.width < size.height / 2 ? size.width : size.height / 2) * 0.255;
       final mode = _tileRect(tester, modeShimadaButton);
       final challenge = _tileRect(tester, mode1000Button);
       final settings = _tileRect(tester, settingsButton);

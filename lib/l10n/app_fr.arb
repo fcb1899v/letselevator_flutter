@@ -64,7 +64,10 @@
   "premiumRestoreFailed" : "Aucun achat à restaurer n'a été trouvé.",
   "premiumUnavailable" : "Les achats sont indisponibles.\nRéessayez plus tard.",
 
-  "promoTitle" : "Notre nouvelle app",
-  "promoAdventureName" : "LETS ELEVATOR ADVENTURE",
-  "promoStoreButton" : "Voir sur le Store"
+  "promoHeading" : "Recommandé",
+  "promoBody" : "Appelez l'ascenseur, montez, appuyez sur les boutons à volonté et partez à l'aventure dans un gratte-ciel. Simulateur 3D ultra-réaliste.",
+  "promoBodyShort" : "Simulateur d'ascenseur 3D ultra-réaliste",
+  "promoButton" : "Découvrir",
+  "promoClose" : "Fermer",
+  "promoAdventureName" : "LETS ELEVATOR ADVENTURE"
 }

@@ -23,9 +23,10 @@ void main() {
     "shown_count": "2",
     "first_pattern": "p2",
     "video_mode": "video",
+    "body_form": "full",
   };
 
-  test("crossPromoShown sends the ten shown parameters", () async {
+  test("crossPromoShown sends the eleven shown parameters", () async {
     await AnalyticsManager.crossPromoShown(
       placement: "menu",
       isPremium: false,
@@ -36,6 +37,7 @@ void main() {
       shownCount: "2",
       firstPattern: "p2",
       videoMode: "video",
+      bodyForm: "full",
     );
     expect(events, [
       {"name": "cross_promo_shown", "params": shownParams},
@@ -68,6 +70,7 @@ void main() {
       shownCount: "2",
       firstPattern: "p2",
       videoMode: "video",
+      bodyForm: "full",
       videoPattern: "p3",
       videoPosition: "2_5s",
       patternsSeen: "2",
@@ -104,6 +107,7 @@ void main() {
       shownCount: "1",
       firstPattern: "p1",
       videoMode: "still",
+      bodyForm: "none",
       videoPattern: "p1",
       videoPosition: "0_2s",
       patternsSeen: "1",
@@ -122,6 +126,7 @@ void main() {
       placement: "menu",
       visible: "3_10s",
       tapped: false,
+      dismissed: false,
       patternsSeen: "3_plus",
       isPremium: false,
     );
@@ -133,8 +138,55 @@ void main() {
           "placement": "menu",
           "visible": "3_10s",
           "tapped": 0,
+          "dismissed": 0,
           "patterns_seen": "3_plus",
           "is_premium": 0,
+        },
+      },
+    ]);
+  });
+
+  test("crossPromoViewEnded sends dismissed as 1 after the close button", () async {
+    await AnalyticsManager.crossPromoViewEnded(
+      placement: "menu",
+      visible: "lt1s",
+      tapped: false,
+      dismissed: true,
+      patternsSeen: "1",
+      isPremium: false,
+    );
+    expect((events.single["params"] as Map)["dismissed"], 1);
+  });
+
+  test("crossPromoDismissed sends the shown parameters plus the close parameters", () async {
+    await AnalyticsManager.crossPromoDismissed(
+      placement: "menu",
+      isPremium: false,
+      lang: "ja",
+      launchCount: "3_5",
+      rideCount: "2_5",
+      daysSinceFirstLaunch: "8_30",
+      shownCount: "2",
+      firstPattern: "p2",
+      videoMode: "video",
+      bodyForm: "full",
+      dismissCount: "1",
+      videoPattern: "p3",
+      videoPosition: "2_5s",
+      patternsSeen: "2",
+      visible: "10_30s",
+    );
+    expect(events, [
+      {
+        "name": "cross_promo_dismissed",
+        "params": {
+          ...shownParams,
+          "method": "close_x",
+          "dismiss_count": "1",
+          "video_pattern": "p3",
+          "video_position": "2_5s",
+          "patterns_seen": "2",
+          "visible": "10_30s",
         },
       },
     ]);

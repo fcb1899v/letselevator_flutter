@@ -48,7 +48,7 @@ class AdBannerWidget extends HookConsumerWidget {
     // Refs, not state: callbacks can land after dispose.
     final isLoadingAd = useRef(false);
     final isAdRequested = useRef(false);
-    // Inline adaptive: Google picks a height under the cap below; the row keeps inlineBannerMaxHeight.
+    // Inline adaptive: Google picks a height under the cap below; the row is as tall as the cap.
     // The cap follows the screen height and never exceeds the row.
     int adMaxHeight() => math.min(context.admobHeight(), inlineBannerMaxHeight.toDouble()).truncate();
     final adHeight = useState(adMaxHeight().toDouble());
@@ -209,11 +209,11 @@ class AdBannerWidget extends HookConsumerWidget {
       if (kDebugMode) {
         'AdWidget gate: adLoaded=${adLoaded.value} bannerAd=${bannerAd.value != null}'.debugPrint();
       }
-      // The row keeps the ceiling, or a shorter creative would shift the layout above it.
+      // The row is as tall as the cap given to the ad, or a shorter creative would shift the layout above it.
       // The ad itself takes the height the server returned, centred in the row.
       return SizedBox(
         width: double.infinity,
-        height: inlineBannerMaxHeight.toDouble(),
+        height: context.inlineBannerRowHeight(),
         // bannerAd is assigned after load returns, so onAdLoaded can fire first
         child: (adLoaded.value && bannerAd.value != null && !isTest)
             ? Align(

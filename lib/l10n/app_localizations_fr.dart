@@ -182,11 +182,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les achats sont indisponibles.\nRéessayez plus tard.';
 
   @override
-  String get promoTitle => 'Notre nouvelle app';
+  String get promoHeading => 'Recommandé';
+
+  @override
+  String get promoBody =>
+      'Appelez l\'ascenseur, montez, appuyez sur les boutons à volonté et partez à l\'aventure dans un gratte-ciel. Simulateur 3D ultra-réaliste.';
+
+  @override
+  String get promoBodyShort => 'Simulateur d\'ascenseur 3D ultra-réaliste';
+
+  @override
+  String get promoButton => 'Découvrir';
+
+  @override
+  String get promoClose => 'Fermer';
 
   @override
   String get promoAdventureName => 'LETS ELEVATOR ADVENTURE';
-
-  @override
-  String get promoStoreButton => 'Voir sur le Store';
 }

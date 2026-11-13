@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:letselevator/analytics_manager.dart';
 import 'package:letselevator/l10n/app_localizations.dart';
 import 'package:letselevator/promo/promo_banner.dart';
+import 'package:letselevator/promo/promo_card_text.dart';
+import 'package:letselevator/promo/promo_layout.dart';
 import 'package:letselevator/promo/promo_store.dart';
 import 'package:letselevator/promo/promo_video.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,22 +24,73 @@ final List<Uri> _launched = [];
 bool _nativeOk = true;
 bool _urlOk = true;
 
-/// The title, the store name and the button text of each language, from the arb files.
+/// The heading, the store name and the button text of each language, from the arb files.
 const Map<String, List<String>> _texts = {
-  'ja': ['新作アプリのお知らせ', 'レッツ・エレベーター・アドベンチャー', 'ストアで見る'],
-  'en': ['Our New App', 'LETS ELEVATOR ADVENTURE', 'View in Store'],
-  'fr': ['Notre nouvelle app', 'LETS ELEVATOR ADVENTURE', 'Voir sur le Store'],
-  'ko': ['신작 앱 출시', '렛츠 엘리베이터 어드벤처', '스토어에서 보기'],
-  'zh': ['新应用上线', '操作乐趣电梯冒险', '在应用商店中查看'],
-  'es': ['Nuestra nueva app', 'LETS ELEVATOR ADVENTURE', 'Ver en la tienda'],
+  'ja': ['おすすめ', 'レッツ・エレベーター・アドベンチャー', '詳しく見る'],
+  'en': ['Recommended', 'LETS ELEVATOR ADVENTURE', 'Learn more'],
+  'fr': ['Recommandé', 'LETS ELEVATOR ADVENTURE', 'Découvrir'],
+  'ko': ['추천 앱', '렛츠 엘리베이터 어드벤처', '더 알아보기'],
+  'zh': ['你可能还喜欢', '操作乐趣电梯冒险', '了解更多'],
+  'es': ['Recomendado', 'LETS ELEVATOR ADVENTURE', 'Ver más'],
 };
 
-/// The text read aloud for each language.
-const Map<String, String> _labels = {
-  'ja': '新作アプリのお知らせ、レッツ・エレベーター・アドベンチャー、ストアで見る',
-  'en': 'Our New App, LETS ELEVATOR ADVENTURE, View in Store',
-  'zh': '新应用上线，操作乐趣电梯冒险，在应用商店中查看',
+/// The full body and the short body of each language, from the arb files.
+const Map<String, List<String>> _bodies = {
+  'ja': [
+    '好きなだけ、呼んで、乗って、ボタンを押して、高層ビルを冒険できる超リアルな3Dエレベーターシミュレーター',
+    '超リアルな3Dエレベーターシミュレーター',
+  ],
+  'en': [
+    'Call it, ride it and press the buttons as much as you like on a skyscraper adventure. A realistic 3D elevator simulator.',
+    'A realistic 3D elevator simulator',
+  ],
+  'fr': [
+    "Appelez l'ascenseur, montez, appuyez sur les boutons à volonté et partez à l'aventure dans un gratte-ciel. Simulateur 3D ultra-réaliste.",
+    "Simulateur d'ascenseur 3D ultra-réaliste",
+  ],
+  'ko': [
+    '마음껏 호출하고, 타고, 버튼을 눌러 고층 빌딩에서 모험하는 정말 리얼한 3D 엘리베이터 시뮬레이터',
+    '정말 리얼한 3D 엘리베이터 시뮬레이터',
+  ],
+  'zh': [
+    '尽情呼叫、乘坐、按下按钮，在摩天大楼里冒险的超逼真3D电梯模拟器',
+    '超逼真3D电梯模拟器',
+  ],
+  'es': [
+    'Llama al ascensor, súbete y toca los botones cuanto quieras en una aventura por un rascacielos. Simulador 3D ultrarrealista.',
+    'Simulador de ascensor 3D ultrarrealista',
+  ],
 };
+
+/// The text read aloud for each language: heading, name and button (no body in this layout).
+const Map<String, String> _labels = {
+  'ja': 'おすすめ、レッツ・エレベーター・アドベンチャー、詳しく見る',
+  'en': 'Recommended, LETS ELEVATOR ADVENTURE, Learn more',
+  'zh': '你可能还喜欢，操作乐趣电梯冒险，了解更多',
+};
+
+/// The font family each language's text uses, as `context.font()` picks it.
+String _familyFor(String locale) => switch (locale) {
+  'ja' => 'notoJP',
+  'zh' => 'notoSC',
+  'ko' => 'bmDohyeon',
+  _ => 'roboto',
+};
+
+/// Loads the app's own fonts, so the line counts match the device.
+Future<void> _loadFonts() async {
+  const files = {
+    'roboto': 'assets/fonts/Roboto-Bold.ttf',
+    'notoJP': 'assets/fonts/NotoSansJP-Bold.ttf',
+    'notoSC': 'assets/fonts/NotoSansSC-Bold.ttf',
+    'bmDohyeon': 'assets/fonts/bm-dohyeon.regular.ttf',
+  };
+  for (final entry in files.entries) {
+    final loader = FontLoader(entry.key)
+      ..addFont(rootBundle.load(entry.value));
+    await loader.load();
+  }
+}
 
 Future<Uint8List> _load(String name) async => _assets[name]!;
 
@@ -50,18 +103,51 @@ Widget _app(Widget child, {String locale = 'ja'}) {
   );
 }
 
-PromoMenuBanner _banner({
-  required double height,
+/// The card for [layout] and [plan]; the video comes from the fixtures.
+PromoMenuBanner _bannerWith(
+  PromoLayout layout,
+  PromoCardPlan plan, {
   bool isPremium = false,
   bool stillOnly = false,
   String firstPattern = 'p1',
+  VoidCallback? onDismiss,
 }) {
   return PromoMenuBanner(
-    height: height,
+    layout: layout,
+    plan: plan,
     isPremium: isPremium,
     patterns: const ['p1', 'p2', 'p3'],
     firstPattern: firstPattern,
     stillOnly: stillOnly,
+    onDismiss: onDismiss ?? () {},
+  );
+}
+
+/// A card on a 375x667 screen with the heading of [locale] and no body.
+PromoMenuBanner _banner({
+  String locale = 'ja',
+  bool isPremium = false,
+  bool stillOnly = false,
+  String firstPattern = 'p1',
+}) {
+  const layout = PromoLayout(
+    screenWidth: 375,
+    screenHeight: 667,
+    topInset: 20,
+    bottomRowHeight: 58,
+  );
+  final plan = PromoCardPlan(
+    showCard: true,
+    gap: 10,
+    heading: _texts[locale]![0],
+    headingLines: 1,
+  );
+  return _bannerWith(
+    layout,
+    plan,
+    isPremium: isPremium,
+    stillOnly: stillOnly,
+    firstPattern: firstPattern,
   );
 }
 
@@ -87,6 +173,7 @@ List<Map<String, Object?>> _named(String name) =>
 
 void main() {
   setUpAll(() async {
+    await _loadFonts();
     for (final name in ['p1', 'p1_still', 'p2', 'p2_still']) {
       _assets[name] = await File('test/fixtures/$name.webp').readAsBytes();
     }
@@ -138,62 +225,39 @@ void main() {
   });
 
   group('layout', () {
-    // The heights are the minimum and maximum of the spec for an iPhone 17 Pro (402) and an iPhone SE (375).
-    final sizes = <(double, double, double)>[
-      (402, 874, 0.3059 * 402),
-      (375, 667, 0.2732 * 375),
-    ];
-    for (final size in sizes) {
+    // The card on a real screen: the plan from planPromoCard with the app's own fonts, once per language.
+    final screens = <(double, double)>[(402, 874), (375, 667)];
+    for (final screen in screens) {
       for (final locale in _texts.keys) {
         testWidgets(
-          '${locale.toUpperCase()} fits at ${size.$1.toInt()}x${size.$2.toInt()}',
+          '${locale.toUpperCase()} card fits at ${screen.$1.toInt()}x${screen.$2.toInt()}',
           (tester) async {
-            _useSize(tester, size.$1, size.$2);
-            await tester.pumpWidget(
-              _app(_banner(height: size.$3), locale: locale),
+            _useSize(tester, screen.$1, screen.$2);
+            final layout = PromoLayout(
+              screenWidth: screen.$1,
+              screenHeight: screen.$2,
+              topInset: 20,
+              bottomRowHeight: 58,
             );
+            final plan = planPromoCard(
+              layout: layout,
+              lang: locale,
+              fontFamily: _familyFor(locale),
+              heading: _texts[locale]![0],
+              body: _bodies[locale]![0],
+              bodyShort: _bodies[locale]![1],
+            );
+            expect(plan.showCard, isTrue, reason: 'the card must show');
+            expect(plan.gap, greaterThanOrEqualTo(0.04 * layout.u), reason: 'G must be at least 0.04u');
+
+            await tester.pumpWidget(_app(_bannerWith(layout, plan), locale: locale));
             await tester.pump();
             expect(tester.takeException(), isNull);
 
-            final texts = _texts[locale]!;
-            final heading = tester.renderObject<RenderParagraph>(
-              find.text(texts[0]),
-            );
-            expect(
-              heading.didExceedMaxLines,
-              isFalse,
-              reason: 'heading must stay on one line',
-            );
-
             final button = tester.renderObject<RenderParagraph>(
-              find.text(texts[2]),
+              find.text(_texts[locale]![2]),
             );
-            expect(
-              button.didExceedMaxLines,
-              isFalse,
-              reason: 'button text must stay on one line',
-            );
-
-            final name = tester.renderObject<RenderParagraph>(
-              find.text(texts[1]),
-            );
-            expect(
-              name.didExceedMaxLines,
-              isFalse,
-              reason: 'name must fit in two lines',
-            );
-            if (locale == 'ja') {
-              // The first line ends with the dot at index 10, and index 11 starts the second line.
-              double topOf(int index) => name
-                  .getBoxesForSelection(
-                    TextSelection(baseOffset: index, extentOffset: index + 1),
-                  )
-                  .first
-                  .top;
-              expect(topOf(10), topOf(0));
-              expect(topOf(11), greaterThan(topOf(0)));
-            }
-            await tester.pumpWidget(const SizedBox());
+            expect(button.didExceedMaxLines, isFalse, reason: 'button text must stay on one line');
           },
         );
       }
@@ -202,7 +266,7 @@ void main() {
 
   testWidgets('shows once per opening and counts the opening', (tester) async {
     _useSize(tester, 402, 874);
-    await tester.pumpWidget(_app(_banner(height: 122.9)));
+    await tester.pumpWidget(_app(_banner()));
     await _settle(tester);
 
     final shown = _named('cross_promo_shown');
@@ -218,13 +282,14 @@ void main() {
       'shown_count': '1',
       'first_pattern': 'p1',
       'video_mode': 'video',
+      'body_form': 'none',
     });
     await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('still only is reported as video_mode still', (tester) async {
     _useSize(tester, 402, 874);
-    await tester.pumpWidget(_app(_banner(height: 122.9, stillOnly: true)));
+    await tester.pumpWidget(_app(_banner(stillOnly: true)));
     await _settle(tester);
 
     expect(
@@ -236,7 +301,7 @@ void main() {
 
   testWidgets('a tap opens the store once and reports the tap', (tester) async {
     _useSize(tester, 402, 874);
-    await tester.pumpWidget(_app(_banner(height: 122.9)));
+    await tester.pumpWidget(_app(_banner()));
     await _settle(tester);
 
     await tester.tap(find.text(_texts['ja']![2]));
@@ -264,7 +329,7 @@ void main() {
       _nativeCalls.add(method);
       return release.future;
     };
-    await tester.pumpWidget(_app(_banner(height: 122.9)));
+    await tester.pumpWidget(_app(_banner()));
     await _settle(tester);
 
     await tester.tap(find.text(_texts['ja']![2]));
@@ -281,7 +346,7 @@ void main() {
     tester,
   ) async {
     _useSize(tester, 402, 874);
-    await tester.pumpWidget(_app(_banner(height: 122.9)));
+    await tester.pumpWidget(_app(_banner()));
     await _settle(tester);
 
     await tester.tap(find.text(_texts['ja']![2]));
@@ -300,7 +365,7 @@ void main() {
     _useSize(tester, 402, 874);
     _nativeOk = false;
     _urlOk = false;
-    await tester.pumpWidget(_app(_banner(height: 122.9)));
+    await tester.pumpWidget(_app(_banner()));
     await _settle(tester);
 
     await tester.tap(find.text(_texts['ja']![2]));
@@ -318,7 +383,7 @@ void main() {
     tester,
   ) async {
     _useSize(tester, 402, 874);
-    await tester.pumpWidget(_app(_banner(height: 122.9)));
+    await tester.pumpWidget(_app(_banner()));
     await _settle(tester);
     await tester.pumpWidget(const SizedBox());
     await _settle(tester);
@@ -330,7 +395,7 @@ void main() {
 
   testWidgets('leaving the menu after a tap reports tapped 1', (tester) async {
     _useSize(tester, 402, 874);
-    await tester.pumpWidget(_app(_banner(height: 122.9)));
+    await tester.pumpWidget(_app(_banner()));
     await _settle(tester);
     await tester.tap(find.text(_texts['ja']![2]));
     await _settle(tester);
@@ -345,13 +410,13 @@ void main() {
   for (final tap in [
     ('the video', (WidgetTester t) => find.byType(PromoVideo), 'video'),
     ('the heading', (WidgetTester t) => find.text(_texts['ja']![0]), 'text'),
-    ('the name', (WidgetTester t) => find.text(_texts['ja']![1]), 'text'),
+    ('the logo', (WidgetTester t) => find.byWidgetPredicate((w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName.endsWith('adventure_logo.png')), 'text'),
   ]) {
     testWidgets('a tap on ${tap.$1} reports target_area ${tap.$3}', (
       tester,
     ) async {
       _useSize(tester, 402, 874);
-      await tester.pumpWidget(_app(_banner(height: 122.9)));
+      await tester.pumpWidget(_app(_banner()));
       await _settle(tester);
 
       await tester.tap(tap.$2(tester));
@@ -363,11 +428,81 @@ void main() {
     });
   }
 
+  group('close button', () {
+    const layout = PromoLayout(
+      screenWidth: 375,
+      screenHeight: 667,
+      topInset: 20,
+      bottomRowHeight: 58,
+    );
+    final plan = PromoCardPlan(
+      showCard: true,
+      gap: 10,
+      heading: _texts['ja']![0],
+      headingLines: 1,
+    );
+
+    testWidgets('a tap on the round mark closes the notice once', (tester) async {
+      _useSize(tester, 375, 667);
+      var dismissed = 0;
+      await tester.pumpWidget(_app(_bannerWith(layout, plan, onDismiss: () => dismissed++)));
+      await tester.pump();
+      final card = tester.getRect(find.byKey(const ValueKey('promoCard')));
+      final u = layout.u;
+      final inset = layout.cardInset;
+      await tester.tapAt(Offset(
+        card.left + layout.cardWidth - inset - 0.03 * u,
+        card.top + inset + 0.03 * u,
+      ));
+      await tester.pump();
+      expect(dismissed, 1);
+    });
+
+    testWidgets('a tap above the card, inside the close area, closes the notice', (tester) async {
+      _useSize(tester, 375, 667);
+      var dismissed = 0;
+      await tester.pumpWidget(_app(_bannerWith(layout, plan, onDismiss: () => dismissed++)));
+      await tester.pump();
+      final card = tester.getRect(find.byKey(const ValueKey('promoCard')));
+      final close = tester.getRect(find.byKey(const ValueKey('promoClose')));
+      expect(close.top, lessThan(card.top - 1), reason: 'the close area must reach above the card');
+      await tester.tapAt(Offset(close.center.dx, (close.top + card.top) / 2));
+      await tester.pump();
+      expect(dismissed, 1, reason: 'the part of the close area above the card must take the tap');
+    });
+
+    testWidgets('a tap beside the card, inside the close area, closes the notice', (tester) async {
+      _useSize(tester, 375, 667);
+      var dismissed = 0;
+      await tester.pumpWidget(_app(_bannerWith(layout, plan, onDismiss: () => dismissed++)));
+      await tester.pump();
+      final card = tester.getRect(find.byKey(const ValueKey('promoCard')));
+      final close = tester.getRect(find.byKey(const ValueKey('promoClose')));
+      expect(close.right, greaterThan(card.right + 1), reason: 'the close area must reach past the card edge');
+      await tester.tapAt(Offset(close.right - 1, card.top + layout.cardInset + 0.03 * layout.u));
+      await tester.pump();
+      expect(dismissed, 1, reason: 'the part of the close area beside the card must take the tap');
+    });
+
+    testWidgets('a tap on the card just under the close area opens the store', (tester) async {
+      _useSize(tester, 375, 667);
+      var dismissed = 0;
+      await tester.pumpWidget(_app(_bannerWith(layout, plan, onDismiss: () => dismissed++)));
+      await _settle(tester);
+      final close = tester.getRect(find.byKey(const ValueKey('promoClose')));
+      await tester.tapAt(Offset(close.center.dx, close.bottom + 2));
+      await _settle(tester);
+      expect(dismissed, 0);
+      expect(_named('cross_promo_tapped'), hasLength(1));
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
   for (final locale in ['ja', 'en', 'zh']) {
     testWidgets('screen readers read one button in $locale', (tester) async {
       _useSize(tester, 402, 874);
       final handle = tester.ensureSemantics();
-      await tester.pumpWidget(_app(_banner(height: 122.9), locale: locale));
+      await tester.pumpWidget(_app(_banner(locale: locale), locale: locale));
       await _settle(tester);
 
       final node = tester.getSemantics(find.bySemanticsLabel(_labels[locale]!));

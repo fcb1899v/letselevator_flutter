@@ -64,10 +64,11 @@
   "premiumRestoreFailed" : "No purchase was found to restore.",
   "premiumUnavailable" : "Purchases are unavailable right now.\nPlease try again later.",
 
-  "promoTitle" : "Our New App",
+  "promoHeading" : "Recommended",
+  "promoBody" : "Call it, ride it and press the buttons as much as you like on a skyscraper adventure. A realistic 3D elevator simulator.",
+  "promoBodyShort" : "A realistic 3D elevator simulator",
+  "promoButton" : "Learn more",
+  "promoClose" : "Close",
   "promoAdventureName" : "LETS ELEVATOR ADVENTURE",
-  "promoStoreButton" : "View in Store",
-  "@promoTitle" : { "description": "Heading of the in-app notice that introduces the new app LETS ELEVATOR ADVENTURE." },
-  "@promoAdventureName" : { "description": "Store name of the new app LETS ELEVATOR ADVENTURE. Keep as written." },
-  "@promoStoreButton" : { "description": "Button that opens the new app's store page." }
+  "@promoAdventureName" : { "description": "Store name of the new app LETS ELEVATOR ADVENTURE. Keep as written." }
 }
