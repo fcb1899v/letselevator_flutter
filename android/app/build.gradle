@@ -69,7 +69,7 @@ android {
 
     defaultConfig {
         applicationId "com.nakajimamasaoappstudio.letselevator"
-        minSdkVersion flutter.minSdkVersion
+        minSdkVersion 29
         targetSdkVersion 37
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
