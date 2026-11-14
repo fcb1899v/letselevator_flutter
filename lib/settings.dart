@@ -80,7 +80,7 @@ class SettingsPage extends HookConsumerWidget {
 
     // --- Manager Instances --- rewarded ad for unlocking features.
     // The hook requests only once the SDK allows it, so ad is null before consent; prepare covers that.
-    final rewarded = useRewardedAd();
+    final rewarded = useRewardedAd(isPremium: () => ref.read(planProvider).isPremium);
     final RewardedAd? ad = rewarded.ad;
 
     // --- Widget Instances ---

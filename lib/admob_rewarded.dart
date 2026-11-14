@@ -28,7 +28,8 @@ class RewardedAdHandle {
   final Future<RewardedAd?> Function() prepare;
 }
 
-RewardedAdHandle useRewardedAd() {
+/// isPremium is read at each request, so a purchase made on this screen takes effect at once.
+RewardedAdHandle useRewardedAd({required bool Function() isPremium}) {
   final rewardedAd = useState<RewardedAd?>(null);
   // Refs, not state: callbacks can land after dispose.
   // retryAttempt as state re-ran the effect on every retry, cancelling and leaking the next ad.
@@ -61,6 +62,8 @@ RewardedAdHandle useRewardedAd() {
     // The retry re-enters here without the gate, so the claim lives in this function.
     // Otherwise a press during the backoff starts a second request.
     if (cancelToken.isCompleted || isRequesting.value || rewardedAd.value != null) return;
+    // Retries re-enter here without the gate in requestAdIfAllowed, so premium is checked again.
+    if (isPremium()) return;
     isRequesting.value = true;
     RewardedAd.load(
       adUnitId: rewardedAdId,
@@ -102,6 +105,8 @@ RewardedAdHandle useRewardedAd() {
   // The single gate for the ad request.
   // Nothing is asked for unless the SDK says this device may be asked.
   Future<RewardedAd?> requestAdIfAllowed() async {
+    // A premium user is never sent an ad request, and no loaded ad is handed out either.
+    if (isPremium()) return null;
     final ready = rewardedAd.value;
     if (ready != null) return ready;
     // A load is already in flight: wait for it instead of starting a second one
@@ -158,6 +163,8 @@ RewardedAdHandle useRewardedAd() {
   // The press path: what happens when the user asks for the reward and nothing is loaded.
   // It must never end in silence.
   Future<RewardedAd?> prepare() async {
+    // Checked before the consent flow, so a premium user never sees a consent request.
+    if (isPremium()) return null;
     final ready = rewardedAd.value;
     if (ready != null) return ready;
     if (!consentUpdated.value) {

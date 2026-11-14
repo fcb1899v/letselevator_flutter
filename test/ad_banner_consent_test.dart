@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:letselevator/admob_banner.dart';
+import 'package:letselevator/plan_provider.dart';
 import 'package:letselevator/splash_hold.dart';
 
 const _ump = 'plugins.flutter.io/google_mobile_ads/ump';
@@ -25,12 +26,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late List<String> calls;
   late bool canRequestAds;
+  var premium = false;
 
   String methodOf(ByteData? message) => const StandardMessageCodec().readValue(ReadBuffer(message!)) as String;
 
   setUp(() {
     calls = [];
     canRequestAds = true;
+    premium = false;
     splashHold.visible.value = false;
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMessageHandler(_ump, (message) async {
@@ -52,8 +55,9 @@ void main() {
   });
 
   Future<void> pumpBanner(WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(
-      child: MaterialApp(home: Scaffold(body: AdBannerWidget(placement: 'test'))),
+    await tester.pumpWidget(ProviderScope(
+      overrides: [planProvider.overrideWith(() => PlanNotifier(PlanState(isPremium: premium)))],
+      child: const MaterialApp(home: Scaffold(body: AdBannerWidget(placement: 'test'))),
     ));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
@@ -66,6 +70,13 @@ void main() {
     expect(calls, contains('ConsentInformation#canRequestAds'));
     expect(calls, isNot(contains('MobileAds#initialize')));
     expect(calls, isNot(contains('loadBannerAd')));
+  });
+
+  // Premium is declared before the consented case, so no SDK start has succeeded yet when it runs.
+  testWidgets('premium sends no consent check, no SDK start and no banner request', (tester) async {
+    premium = true;
+    await pumpBanner(tester);
+    expect(calls, isEmpty);
   });
 
   testWidgets('with consent the SDK starts after the consent check and before the banner loads', (tester) async {
