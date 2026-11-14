@@ -79,10 +79,10 @@ ios/firebase_app_id_file.json
 # Run `flutterfire configure` after a fresh clone to regenerate it.
 lib/firebase_options.dart
 
-# Anything regenerable stays out: `flutterfire configure` writes
-# firebase.json, and this app's copy holds nothing but the generated flutter
-# section, so nothing is lost by regenerating it.
+# Anything regenerable stays out: `flutterfire configure` writes firebase.json, and `firebase use` writes .firebaserc.
+# This app's firebase.json holds nothing but the generated flutter section, so regenerating it loses nothing.
 firebase.json
+.firebaserc
 
 # Development tools configuration
 devtools_options.yaml
