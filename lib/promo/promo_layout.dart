@@ -5,6 +5,9 @@ library;
 
 import 'dart:math' as math;
 
+/// Width-to-height ratio of the two-line title image.
+const double promoLogoAspect = 9577 / 2244;
+
 class PromoLayout {
   const PromoLayout({
     required this.screenWidth,

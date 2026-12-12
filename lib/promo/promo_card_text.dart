@@ -87,8 +87,10 @@ PromoCardPlan planPromoCard({
     return const PromoCardPlan(showCard: false);
   }
 
-  final logoWidth = math.min(column - 0.04 * u, 0.35 * u);
-  final logoHeight = logoWidth / 3.541;
+  // The title image fills the column up to 0.35u wide.
+  // Its height follows the image's aspect ratio.
+  final logoWidth = math.min(column, 0.35 * u);
+  final logoHeight = logoWidth / promoLogoAspect;
   final buttonHeight = 0.065 * u;
   final headingHeight = headingLines * 0.032 * u * 1.2;
   final fixed = 0.08 * u + headingHeight + logoHeight + buttonHeight;

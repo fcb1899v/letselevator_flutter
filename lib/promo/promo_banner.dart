@@ -507,8 +507,10 @@ class _PromoMenuBannerState extends State<PromoMenuBanner> {
       button,
     ].join(separator);
 
-    final logoWidth = math.min(column - 0.04 * u, 0.35 * u);
-    final logoHeight = logoWidth / 3.541;
+    // The title image fills the column up to 0.35u wide.
+    // Its height follows the image's aspect ratio.
+    final logoWidth = math.min(column, 0.35 * u);
+    final logoHeight = logoWidth / promoLogoAspect;
     final headingHeight = plan.headingLines * 0.032 * u * 1.2;
     final bodyHeight = (body == null ? 0.0 : plan.bodyLines * 0.033 * u * 1.2);
     final gap = plan.gap;

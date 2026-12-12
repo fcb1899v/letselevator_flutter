@@ -3,6 +3,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
@@ -262,6 +263,35 @@ void main() {
         );
       }
     }
+
+    testWidgets('the logo box is the column width up to 0.35u at the title image ratio', (tester) async {
+      _useSize(tester, 402, 874);
+      const layout = PromoLayout(
+        screenWidth: 402,
+        screenHeight: 874,
+        topInset: 20,
+        bottomRowHeight: 58,
+      );
+      final plan = planPromoCard(
+        layout: layout,
+        lang: 'ja',
+        fontFamily: _familyFor('ja'),
+        heading: _texts['ja']![0],
+        body: _bodies['ja']![0],
+        bodyShort: _bodies['ja']![1],
+      );
+      await tester.pumpWidget(_app(_bannerWith(layout, plan)));
+      await tester.pump();
+
+      final logo = find.byWidgetPredicate((w) => w is Image && w.image is AssetImage && (w.image as AssetImage).assetName.endsWith('adventure_logo.png'));
+      expect(logo, findsOneWidget);
+      // The SizedBox that directly holds the logo Image.
+      final box = tester.element(logo).findAncestorWidgetOfExactType<SizedBox>()!;
+      final width = math.min(layout.columnWidth, 0.35 * layout.u);
+      expect(box.width!, closeTo(width, 0.01));
+      expect(box.height!, closeTo(width / (9577 / 2244), 0.01));
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 
   testWidgets('shows once per opening and counts the opening', (tester) async {
