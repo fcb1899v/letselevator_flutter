@@ -497,5 +497,6 @@ This app uses the following third-party components:
 - DSEG7 Classic Bold Italic by keshikan (SIL Open Font License 1.1), the floor-number display font: `assets/fonts/DSEG7Classic-BoldItalic.ttf`, license text in `assets/fonts/OFL_DSEG7Classic.txt`
 - 5x8 LCD HD44780U A02 by vader381, https://fontstruct.com/fontstructions/show/310233, unmodified (Creative Commons Attribution-ShareAlike 3.0), the LCD-style display font: `assets/fonts/5x8_lcd_hd44780u_a02.ttf`, license text in `assets/fonts/LICENSE_5x8LCD.txt`
 - Cornerstone (SIL Open Font License) by Zac Freeland: `assets/fonts/cornerstone.ttf`, license text in `assets/fonts/OFL_Cornerstone.txt`
+- Kaisu Segment by Nakajima Masao App Studio (all rights reserved), the alphabet font of the floor display and the PREMIUM board: `assets/fonts/KaisuSegment-Regular.ttf`, license text in `assets/fonts/LICENSE_KaisuSegment.txt`
 
 For details of each license, please refer to [pub.dev](https://pub.dev/) or the LICENSE file in each repository.

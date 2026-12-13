@@ -8,7 +8,7 @@ import 'extension.dart';
 import 'settings.dart' show padlockIcon;
 
 // Every string uses the platform font, since context.font() gives Korean a display face.
-// That breaks the one-plain-font rule; the PREMIUM board keeps letsgo, its own alphabet.
+// That breaks the one-plain-font rule; the PREMIUM board keeps kaisu, its own alphabet.
 /// It stays open until the user is premium, so a cancelled or failed purchase can be retried at once.
 class PremiumPage extends StatefulWidget {
   const PremiumPage({
@@ -149,7 +149,7 @@ class _PremiumPageState extends State<PremiumPage> {
   }
 
   /// The indicator board, squared off and unframed like the floor display.
-  /// letsgodigital is that display's own alphabet
+  /// Kaisu Segment is that display's own alphabet
   Widget _sign(BuildContext context) => Container(
     width: context.premiumContentWidth(),
     height: context.premiumSignHeight(),
@@ -161,7 +161,7 @@ class _PremiumPageState extends State<PremiumPage> {
         style: TextStyle(
           color: lampColor,
           fontSize: context.premiumSignFontSize(),
-          fontFamily: "letsgo",
+          fontFamily: "kaisu",
         ),
       ),
     ),

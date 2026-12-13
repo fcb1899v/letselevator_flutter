@@ -1,0 +1,5 @@
+Kaisu Segment
+Copyright (c) 2026 Nakajima Masao App Studio. All rights reserved.
+
+This font is proprietary to Nakajima Masao App Studio and may be used only inside Nakajima Masao App Studio's own apps. No permission is granted to copy, modify, extract or redistribute this font or any part of it.
+</content>

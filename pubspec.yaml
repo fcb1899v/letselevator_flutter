@@ -140,6 +140,7 @@ flutter:
     - assets/fonts/OFL_DSEG7Classic.txt
     - assets/fonts/LICENSE_5x8LCD.txt
     - assets/fonts/OFL_Cornerstone.txt
+    - assets/fonts/LICENSE_KaisuSegment.txt
     - assets/.env
     - assets/images/promo/
 
@@ -173,6 +174,6 @@ flutter:
       fonts:
         - asset: assets/fonts/DSEG7Classic-BoldItalic.ttf
     #For digital alphabet
-    - family: letsgo
+    - family: kaisu
       fonts:
-        - asset: assets/fonts/letsgodigital.ttf
+        - asset: assets/fonts/KaisuSegment-Regular.ttf

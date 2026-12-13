@@ -23,7 +23,7 @@ Future<void> _loadFonts() async {
     "notoJP": "assets/fonts/NotoSansJP-Bold.ttf",
     "notoSC": "assets/fonts/NotoSansSC-Bold.ttf",
     "bmDohyeon": "assets/fonts/bm-dohyeon.regular.ttf",
-    "letsgo": "assets/fonts/letsgodigital.ttf",
+    "kaisu": "assets/fonts/KaisuSegment-Regular.ttf",
   };
   for (final entry in families.entries) {
     final loader = FontLoader(entry.key)..addFont(rootBundle.load(entry.value));

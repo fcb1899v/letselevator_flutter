@@ -177,7 +177,7 @@ const String callSound = "assets/audios/call.mp3";
 // Font family definitions for different UI elements
 // Provides consistent typography across the application
 const List<String> numberFont = ["lcd", "dseg", "dseg"];
-const List<String> alphabetFont = ["lcd", "letsgo", "letsgo"];
+const List<String> alphabetFont = ["lcd", "kaisu", "kaisu"];
 
 // ===== ASSET PATH CONFIGURATION =====
 

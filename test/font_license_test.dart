@@ -39,4 +39,9 @@ void main() {
     final text = await rootBundle.loadString('assets/fonts/OFL_Cornerstone.txt');
     expect(text, contains('Zac Freeland'));
   });
+
+  testWidgets('LICENSE_KaisuSegment.txt is bundled and names Nakajima Masao App Studio', (tester) async {
+    final text = await rootBundle.loadString('assets/fonts/LICENSE_KaisuSegment.txt');
+    expect(text, contains('Nakajima Masao App Studio'));
+  });
 }
