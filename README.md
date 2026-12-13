@@ -490,5 +490,12 @@ This app uses the following third-party components:
 - path (BSD 3-Clause License)
 - intl (BSD 3-Clause License)
 - flutter_localizations (BSD 3-Clause License)
+- Noto Sans JP Bold (SIL Open Font License 1.1), the Japanese font: `assets/fonts/NotoSansJP-Bold.ttf`, license text in `assets/fonts/OFL_NotoSansJP.txt`
+- Noto Sans SC Bold (SIL Open Font License 1.1), the Simplified Chinese font: `assets/fonts/NotoSansSC-Bold.ttf`, license text in `assets/fonts/OFL_NotoSansSC.txt`
+- Roboto Bold (SIL Open Font License 1.1), the font for other languages: `assets/fonts/Roboto-Bold.ttf`, license text in `assets/fonts/OFL_Roboto.txt`
+- BM DoHyeon (SIL Open Font License 1.1), © Woowa Brothers Corporation, the Korean font: `assets/fonts/bm-dohyeon.regular.ttf`, license text in `assets/fonts/OFL_BMDoHyeon.txt`
+- DSEG7 Classic Bold Italic by keshikan (SIL Open Font License 1.1), the floor-number display font: `assets/fonts/DSEG7Classic-BoldItalic.ttf`, license text in `assets/fonts/OFL_DSEG7Classic.txt`
+- 5x8 LCD HD44780U A02 by vader381, https://fontstruct.com/fontstructions/show/310233, unmodified (Creative Commons Attribution-ShareAlike 3.0), the LCD-style display font: `assets/fonts/5x8_lcd_hd44780u_a02.ttf`, license text in `assets/fonts/LICENSE_5x8LCD.txt`
+- Cornerstone (SIL Open Font License) by Zac Freeland: `assets/fonts/cornerstone.ttf`, license text in `assets/fonts/OFL_Cornerstone.txt`
 
 For details of each license, please refer to [pub.dev](https://pub.dev/) or the LICENSE file in each repository.

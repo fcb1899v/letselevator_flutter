@@ -133,6 +133,13 @@ flutter:
     - assets/images/real1000Off/9/
     - assets/images/button/
     - assets/images/settings/
+    - assets/fonts/OFL_NotoSansJP.txt
+    - assets/fonts/OFL_NotoSansSC.txt
+    - assets/fonts/OFL_Roboto.txt
+    - assets/fonts/OFL_BMDoHyeon.txt
+    - assets/fonts/OFL_DSEG7Classic.txt
+    - assets/fonts/LICENSE_5x8LCD.txt
+    - assets/fonts/OFL_Cornerstone.txt
     - assets/.env
     - assets/images/promo/
 

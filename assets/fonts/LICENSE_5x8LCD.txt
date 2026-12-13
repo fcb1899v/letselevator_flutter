@@ -1,0 +1,13 @@
+5x8 LCD HD44780U A02
+Copyright vader381 2010
+Source: https://fontstruct.com/fontstructions/show/310233/5x8_lcd_hd44780u_a02
+
+"5x8 LCD HD44780U A02" is based on "LCD Dot Matrix Condensed" by Håvar Henriksen (https://fontstruct.com/fontstructions/show/150127/lcd_dot_matrix_condensed).
+"LCD Dot Matrix Condensed" is based on "LCD Dot Matrix" by Håvar Henriksen (https://fontstruct.com/fontstructions/show/142810/lcd_dot_matrix).
+
+This font is licensed under the Creative Commons Attribution-ShareAlike 3.0 Unported License (CC BY-SA 3.0).
+License: https://creativecommons.org/licenses/by-sa/3.0/
+Legal code: https://creativecommons.org/licenses/by-sa/3.0/legalcode
+Section 5 of the license disclaims all warranties.
+
+This app includes the font file 5x8_lcd_hd44780u_a02.ttf without changes.
