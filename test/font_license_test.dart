@@ -1,4 +1,6 @@
-// Checks that each font license text added to the assets loads, and names its font's author or license.
+// Checks that each font license text added to the assets loads and names its font's author or license, and that pubspec.yaml does not list the Cornerstone font.
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,9 +37,9 @@ void main() {
     expect(text, contains('vader381'));
   });
 
-  testWidgets('OFL_Cornerstone.txt is bundled and names Zac Freeland', (tester) async {
-    final text = await rootBundle.loadString('assets/fonts/OFL_Cornerstone.txt');
-    expect(text, contains('Zac Freeland'));
+  test('pubspec.yaml does not list the Cornerstone font', () {
+    final pubspec = File('pubspec.yaml').readAsStringSync().toLowerCase();
+    expect(pubspec, isNot(contains('cornerstone')));
   });
 
   testWidgets('LICENSE_KaisuSegment.txt is bundled and names Nakajima Masao App Studio', (tester) async {

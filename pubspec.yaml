@@ -139,16 +139,11 @@ flutter:
     - assets/fonts/OFL_BMDoHyeon.txt
     - assets/fonts/OFL_DSEG7Classic.txt
     - assets/fonts/LICENSE_5x8LCD.txt
-    - assets/fonts/OFL_Cornerstone.txt
     - assets/fonts/LICENSE_KaisuSegment.txt
     - assets/.env
     - assets/images/promo/
 
   fonts:
-    #For title font
-    - family: cornerstone
-      fonts:
-        - asset: assets/fonts/cornerstone.ttf
     #For English, Spanish, French font
     - family: roboto
       fonts:
