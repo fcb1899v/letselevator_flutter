@@ -7,10 +7,10 @@ void main() {
   test('ADVENTURE identifiers match the spec', () {
     expect(promoAdventureAndroidPackage, 'nakajimamasao.appstudio.elevator3d');
     expect(promoAdventureIosUrlName, 'nakajimamasao.appstudio.elevator3d');
-    expect(promoAdventureIosAppId, '');
-    expect(promoAdventureIosPt, '');
+    expect(promoAdventureIosAppId, '6832422192');
+    expect(promoAdventureIosPt, '122247173');
     expect(promoAndroidEnabled, isTrue);
-    expect(promoIosEnabled, isFalse);
+    expect(promoIosEnabled, isTrue);
   });
 
   test('Android referrer values match the spec table', () {
@@ -59,10 +59,16 @@ void main() {
   });
 
   test('iOS URL is null while the ID or token is empty', () {
-    expect(promoIosStoreUrl(placement: 'menu'), isNull);
     expect(promoIosStoreUrlFor(appId: '', pt: 'abc', placement: 'menu'), isNull);
     expect(promoIosStoreUrlFor(appId: '123', pt: '', placement: 'menu'), isNull);
-    expect(promoShowOnIos(), isFalse);
+  });
+
+  test('iOS URL and switch use the ADVENTURE values', () {
+    expect(promoIosStoreUrl(placement: 'menu'),
+        'https://apps.apple.com/app/id6832422192?pt=122247173&ct=promo_menu&mt=8');
+    expect(promoIosStoreUrl(placement: 'launch'),
+        'https://apps.apple.com/app/id6832422192?pt=122247173&ct=promo_launch&mt=8');
+    expect(promoShowOnIos(), isTrue);
   });
 
   test('iOS URL format when the ID and token are set', () {

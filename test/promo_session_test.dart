@@ -83,10 +83,10 @@ void main() {
     expect(params["since_tap"], 'lt1h');
   });
 
-  test('platformEnabled: iOS is off while the ID and token are empty', () {
+  test('platformEnabled: iOS is on with the ADVENTURE ID and token set', () {
     PromoStore.platformSource = () => 'ios';
     PromoSession.platformSource = () => 'ios';
-    expect(PromoSession.platformEnabled(), isFalse);
+    expect(PromoSession.platformEnabled(), isTrue);
   });
 
   test('platformEnabled: macOS is off', () {

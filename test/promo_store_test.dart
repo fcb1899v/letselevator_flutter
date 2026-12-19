@@ -86,13 +86,16 @@ void main() {
     expect(result.opened, isFalse);
   });
 
-  test('iOS: with no App Store ID the native call is skipped and opened=false', () async {
+  test('iOS: with no App Store ID for the sheet, the native call is skipped and the store URL is opened', () async {
     fakePlatform = () => 'ios';
+    PromoStore.iosAppId = '';
+    PromoStore.iosPt = '';
     fakeNative = (method, args) async => false;
     final result = await PromoStore.open(app: 'letselevatorneo', placement: 'menu');
     expect(calls, isEmpty);
-    expect(result.opened, isFalse);
-    expect(launched, isEmpty);
+    expect(result.opened, isTrue);
+    expect(result.openMethod, 'url');
+    expect(launched.single.toString(), 'https://apps.apple.com/app/id6832422192?pt=122247173&ct=promo_menu&mt=8');
   });
 
   test('iOS: with the IDs set, the first way is the native call', () async {

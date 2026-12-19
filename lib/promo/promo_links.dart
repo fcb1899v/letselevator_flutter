@@ -14,21 +14,21 @@ const String promoAdventureIosUrlName = 'nakajimamasao.appstudio.elevator3d';
 
 /// Numeric iOS app ID of LETS ELEVATOR ADVENTURE (the number after `id`).
 ///
-/// Copied from App Store Connect; empty until then.
+/// Read from the App Store page of ADVENTURE.
 /// iOS links stay off while empty.
-const String promoAdventureIosAppId = '';
+const String promoAdventureIosAppId = '6832422192';
 
 /// iOS provider token (`pt`) for the App Store link.
 ///
-/// Copied from App Analytics; empty until then.
+/// The developer account's single provider token, shown on the App Store Connect campaign link page.
 /// iOS links stay off while empty.
-const String promoAdventureIosPt = '';
+const String promoAdventureIosPt = '122247173';
 
 /// Whether the promo is shown on Android.
 const bool promoAndroidEnabled = true;
 
-/// Whether the promo is shown on iOS. Turned on only after the iOS ADVENTURE is released.
-const bool promoIosEnabled = false;
+/// Whether the promo is shown on iOS.
+const bool promoIosEnabled = true;
 
 /// Returns the Android `referrer` value for [app] and [placement].
 ///
