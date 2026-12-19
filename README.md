@@ -264,7 +264,8 @@ The notice is shown only when all of these hold:
 
 - The platform switch is on.
   Android uses `promoAndroidEnabled` in `lib/promo/promo_links.dart`.
-  iOS uses `promoIosEnabled`, and also needs a non-empty `promoAdventureIosAppId` and `promoAdventureIosPt`, so it stays off until both are filled in.
+  iOS uses `promoIosEnabled`, and also needs a non-empty `promoAdventureIosAppId` and `promoAdventureIosPt` (`promoShowOnIos()`).
+  All three are set, so the switch is on for iOS as well as Android.
 - Remote Config `promo_menu_enabled` is true.
 - The installed check below has ended and found that ADVENTURE is not installed on the device.
   The check runs after the Remote Config fetch at launch, and no card is built before it ends (`PromoSession.installedChecked` in `lib/promo/promo_session.dart`).
@@ -285,9 +286,9 @@ The installed check uses the platform:
 The check runs at launch and again each time the app is resumed.
 Once ADVENTURE is found, the notice is removed from the menu.
 
-For development, `flutter run --dart-define=PROMO_FORCE_IOS=true` turns on the iOS notice in a debug build.
-The define has no effect in profile or release builds.
-Until the iOS app ID and provider token are filled in, a tap on the iOS notice does not open a store page.
+For development, `flutter run --dart-define=PROMO_FORCE_IOS=true` turns the iOS switch on in a debug build even when `promoShowOnIos()` is false, such as with `promoIosEnabled` set to `false`.
+The define has no effect in profile or release builds, or while `promoShowOnIos()` is true.
+A tap on the iOS notice opens a store page only when both `promoAdventureIosAppId` and `promoAdventureIosPt` are non-empty.
 
 ### Card size and text
 
@@ -333,9 +334,9 @@ The app asks the server only when the last fetch is more than 1 hour old (`minim
 When the fetch fails or times out, the values stay at their defaults for that launch.
 The menu reads the values when it builds, so a value that arrives later applies on the next build.
 
-`firebase_remote_config` is pinned to `6.6.0` in `pubspec.yaml`, next to the other pinned Firebase packages.
-The pins match the Firebase iOS SDK that `firebase_core` 4.14.0 uses.
-When one Firebase version changes, change `firebase_core`, `firebase_analytics` and `firebase_remote_config` together.
+`firebase_core`, `firebase_analytics` and `firebase_remote_config` are a set that must fit the same Firebase iOS SDK version, and `pubspec.yaml` gives each one a minimum version (`^`).
+When you raise one minimum, raise all three together, to releases made for the same Firebase iOS SDK version.
+`flutter pub get` does not report a mismatch between them, but the iOS build can then fail to resolve the SDK.
 
 ### Video
 
@@ -343,7 +344,7 @@ The notice plays three patterns, `p1`, `p2` and `p3`, from `assets/images/promo/
 Each pattern is an animated WebP at 864x1152 (3:4) with no sound, and each has a `_still` image of its first frame at the same size (`p1_still.webp` and so on).
 Frames are 67 ms apart (about 15 fps), and where the same picture repeats, `img2webp` merges it into one longer frame.
 The list of known pattern names is `PromoConfig.allPatterns`, so a new pattern needs a new file and a new name in that list.
-The name logo is `assets/images/promo/adventure_logo.png`, a 708x200 PNG; the card sizes it for that aspect ratio, so a replacement has to keep it.
+The name logo is `assets/images/promo/adventure_logo.png`, a 600x141 PNG; the card sizes it with `promoLogoAspect` (`lib/promo/promo_layout.dart`), so a replacement has to keep that aspect ratio.
 
 - The frames are decoded one at a time with `dart:ui` `Codec`.
   No video plugin or audio session is used, so the sound of other apps keeps playing.
