@@ -444,11 +444,10 @@ const Color lampColor = Color.fromRGBO(247, 178, 73, 1); //#f7b249
 const Color transpLampColor = Color.fromRGBO(247, 178, 73, 0.7);
 const Color blackColor = Color.fromRGBO(56, 54, 53, 1);
 const Color whiteColor = Colors.white;
-const Color transpColor = Colors.transparent;
 
 // Light colors for various UI elements
 const Color lightBlueColor = Colors.lightBlue;
-const Color goldLightColor = Color.fromRGBO(212, 175, 55, 1);
+const Color goldLightColor = Color.fromRGBO(237, 187, 0, 1); //#EDBB00
 const Color pinkLightColor = Color.fromRGBO(255, 128, 192, 1);
 const Color redLightColor = Color.fromRGBO(255, 64, 64, 1);
 const Color blueLightColor = Color.fromRGBO(16, 192, 255, 1); //#10c0ff
@@ -457,18 +456,18 @@ const Color greenLightColor = Color.fromRGBO(64, 255, 64, 1);
 const Color lightGrayColor = Color.fromRGBO(192, 192, 192, 1);
 
 // Standard colors
-const Color yellowColor = Color.fromRGBO(255, 234, 0, 1); //#ffea00
+const Color yellowColor = Color.fromRGBO(255, 237, 2, 1); //#FFED02
 const Color greenColor = Color.fromRGBO(105, 184, 0, 1); //#69b800
-const Color redColor = Color.fromRGBO(255, 0, 0, 1);
+const Color redColor = Color.fromRGBO(219, 0, 48, 1); //#DB0030
+const Color garnetColor = Color.fromRGBO(165, 0, 68, 1); //#A50044
+const Color blueColor = Color.fromRGBO(0, 77, 152, 1); //#004D98
 const Color grayColor = Colors.grey;
 const Color darkBlackColor = Colors.black;
 
 // Transparent colors
+const Color transpColor = Colors.transparent;
 const Color transpBlackColor = Color.fromRGBO(0, 0, 0, 0.6);
 const Color transpDarkColor = Color.fromRGBO(0, 0, 0, 0.6);
-/// Every lock plate.
-/// 0.6 left the white floor buttons plainly readable, and a lock has to look shut.
-/// One value, so no plate looks lighter than its neighbour
 const Color transpLockColor = Color.fromRGBO(0, 0, 0, 0.85);
 
 // Display color schemes
