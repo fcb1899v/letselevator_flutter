@@ -2,7 +2,7 @@
 // String, Context, Int, ListInt, ListString, Bool, ListBool, and ListDynamic extensions
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:vibration/vibration.dart';
 import 'audio_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,7 +1,7 @@
 // The menu's purchase entry end to end: the purchase page closes only when the restore leaves the user premium.
 // The store is a fake behind the RevenueCat channel, so the real runPurchase and the real plan state are used.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,7 +64,7 @@ Future<void> openPurchasePage(WidgetTester tester) async {
       planProvider.overrideWith(() => PlanNotifier(const PlanState(priceString: _price))),
     ],
     child: MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('en'),
       home: const MenuPage(isHome: true),

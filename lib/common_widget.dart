@@ -1,7 +1,7 @@
 // ===== CommonWidget: shared UI components =====
 // Background, ad banner with menu button, floor button, loading overlay, purchase dialog
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'admob_banner.dart';
 import 'constant.dart';
 import 'extension.dart';

@@ -2,7 +2,7 @@
 // The ride goes B12 to 7F; the press starts at B1, so it is judged while the display shows 1.
 // The next ride then starts at 1F, so a long press just after leaving 1F is too close to its start for an emergency.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -98,7 +98,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [planProvider.overrideWith(() => PlanNotifier(PlanState(isPremium: true)))],
       child: MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
         home: const HomePage(),

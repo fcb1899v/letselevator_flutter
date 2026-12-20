@@ -1,7 +1,7 @@
 // Checks that the notice's text is drawn in as many lines as planPromoCard measured, in all six languages.
 // The banner is built from the real strings and the app's own fonts, on the screens of the design.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,7 +100,7 @@ void main() {
           await tester.pumpWidget(const SizedBox());
           await tester.pumpWidget(MaterialApp(
             locale: Locale(lang),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: Center(

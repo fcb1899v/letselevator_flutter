@@ -1,7 +1,7 @@
 // 30 s challenge finish: a new best saves and shows the score achieved, not the build-time one.
 // No Game Center: what is checked is the value handed to the provider.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -46,7 +46,7 @@ Future<void> pumpButtons(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
     child: MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('en'),
       home: const ButtonsPage(),

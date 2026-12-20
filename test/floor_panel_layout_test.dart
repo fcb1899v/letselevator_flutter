@@ -1,7 +1,7 @@
 // Draws the real floor panel at small screen sizes and fails on any overflow.
 // floor_test.dart only checks the arithmetic; this checks the widget, so Transform.scale would fail here.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:letselevator/constant.dart';
 import 'package:letselevator/l10n/app_localizations.dart';
@@ -21,7 +21,7 @@ void main() {
       addTearDown(tester.view.reset);
 
       await tester.pumpWidget(MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('en'),
         home: Scaffold(

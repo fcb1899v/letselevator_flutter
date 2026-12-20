@@ -1,7 +1,7 @@
 // PremiumPage: the full-screen purchase page every entry point opens.
 // It names no feature: one icon per premiumTabList entry, so a new feature needs no edit here.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'common_widget.dart';
 import 'constant.dart';
 import 'extension.dart';

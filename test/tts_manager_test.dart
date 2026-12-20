@@ -2,7 +2,7 @@
 // A failed init is skipped, and the launch greeting is spoken once unless backgrounded.
 
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:letselevator/l10n/app_localizations.dart';
@@ -17,7 +17,7 @@ Future<TtsManager> _manager(WidgetTester tester) async {
   tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
   late BuildContext context;
   await tester.pumpWidget(MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
     supportedLocales: AppLocalizations.supportedLocales,
     locale: const Locale('en'),
     home: Builder(builder: (c) {

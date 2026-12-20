@@ -1,7 +1,7 @@
 // A basement is announced through soundFloor in every language.
 // The es/fr ordinal tables read a positive number only, so a negative one is read as the wrong floor.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:letselevator/extension.dart';
 import 'package:letselevator/l10n/app_localizations.dart';
@@ -9,7 +9,7 @@ import 'package:letselevator/l10n/app_localizations.dart';
 Future<String> _spoken(WidgetTester tester, String lang, int floor) async {
   late BuildContext captured;
   await tester.pumpWidget(MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
     supportedLocales: AppLocalizations.supportedLocales,
     locale: Locale(lang),
     home: Builder(builder: (context) {

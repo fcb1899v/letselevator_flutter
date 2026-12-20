@@ -3,7 +3,7 @@
 
 import 'dart:async';
 import 'dart:io' show Platform;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -216,11 +216,15 @@ class MyApp extends StatelessWidget {
     ),
     // --- Localization Configuration ---
     // Set up multi-language support with delegates and locales
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
     supportedLocales: AppLocalizations.supportedLocales,
     // --- App Metadata ---
     title: appTitle,
-    theme: ThemeData(primarySwatch: Colors.grey),
+    theme: ThemeData(
+      primarySwatch: Colors.grey,
+      // Keep the dialog barrier at the black54 used before material_ui.
+      dialogTheme: const DialogThemeData(barrierColor: Colors.black54),
+    ),
     debugShowCheckedModeBanner: false,
     // --- Routing Configuration ---
     // Set initial route and define app navigation structure

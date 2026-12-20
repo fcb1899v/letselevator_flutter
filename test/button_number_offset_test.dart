@@ -1,7 +1,7 @@
 // The floor button number is centred on the shape's visual centre, not the bounding box.
 // Star, heart and cat carry a per-shape offset; this catches a build that loses it.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:letselevator/common_widget.dart';
 import 'package:letselevator/constant.dart';

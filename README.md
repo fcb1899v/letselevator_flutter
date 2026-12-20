@@ -36,11 +36,12 @@ It offers several modes and customization options for buttons, floors and backgr
 - **Game Services**: games_services
 
 ### Core Features
+- **Widgets**: material_ui, cupertino_ui, imported instead of `package:flutter/material.dart` and `package:flutter/cupertino.dart`, which Flutter 3.47 deprecates
 - **Audio**: just_audio
 - **Text-to-Speech**: flutter_tts, vendored under `packages/flutter_tts`
 - **Vibration**: vibration
 - **State Management**: hooks_riverpod, flutter_hooks
-- **Localization**: flutter_localizations, intl
+- **Localization**: flutter_localizations, intl; `lib/main.dart` passes `AppLocalizations.delegate` and the `GlobalMaterialLocalizations.delegates` of material_ui
 - **Environment Variables**: flutter_dotenv
 - **Storage**: shared_preferences
 - **WebView**: webview_flutter
@@ -428,6 +429,8 @@ The store links are built in `promo_links.dart`:
 flutter analyze   # expected: No issues found!
 ```
 
+`analysis_options.yaml` leaves out the generated `lib/l10n/app_localizations*.dart`, because the gen-l10n template still writes the deprecated localization delegates.
+
 ### Run Tests
 ```bash
 flutter test      # expected: All tests passed!
@@ -468,6 +471,7 @@ If you have any problems or questions, please create an issue on GitHub.
 This app uses the following third-party components:
 
 - Flutter (BSD 3-Clause License)
+- material_ui, cupertino_ui (BSD 3-Clause License)
 - firebase_core, firebase_analytics (BSD 3-Clause License)
 - google_mobile_ads (Apache License 2.0)
 - Google Mobile Ads Android SDK (Android Software Development Kit License): `play-services-ads`, pulled in by google_mobile_ads

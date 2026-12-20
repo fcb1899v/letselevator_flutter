@@ -1,7 +1,7 @@
 // The purchase page stays open until the user is premium, and is locked while the store answers.
 
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:letselevator/l10n/app_localizations.dart';
 import 'package:letselevator/premium_page.dart';
@@ -14,7 +14,7 @@ Future<void> _open(WidgetTester tester, PremiumPage page) async {
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
     supportedLocales: AppLocalizations.supportedLocales,
     locale: const Locale("ja"),
     home: Builder(builder: (context) => Scaffold(

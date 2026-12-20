@@ -1,8 +1,8 @@
 // ===== SettingsPage: app settings and configuration interface =====
 // Button style, shape, numbers, background, floor management, reward unlocks, dialogs
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';

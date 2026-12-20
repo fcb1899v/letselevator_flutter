@@ -74,6 +74,9 @@ dependencies:
   # Localize
   flutter_localizations:
     sdk: flutter
+  # Material and Cupertino widgets, moved out of package:flutter/material.dart and cupertino.dart.
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
   intl: ^0.20.3
 
 dev_dependencies:

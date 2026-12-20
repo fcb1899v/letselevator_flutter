@@ -4,7 +4,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -55,7 +55,7 @@ Future<void> _openMenu(WidgetTester tester, {required bool premium}) async {
       planProvider.overrideWith(() => PlanNotifier(PlanState(priceString: '¥500', isPremium: premium))),
     ],
     child: MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('ja'),
       home: const MenuPage(isHome: true),

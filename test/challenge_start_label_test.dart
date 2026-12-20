@@ -1,7 +1,7 @@
 // Measures the 1000 Buttons Start and countdown labels in their fixed box, every locale on three screens.
 // Uses the bundled fonts and fails on overflow or a wrap; test fonts cannot judge.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +37,7 @@ Future<Rect> _pumpBox(WidgetTester tester, Size size, Locale locale,
   await tester.pumpWidget(MaterialApp(
     // Stands in for the platform font, as in ipad_layout_test.dart
     theme: ThemeData(fontFamily: "roboto", fontFamilyFallback: const ["notoJP", "notoSC", "bmDohyeon"]),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
     supportedLocales: AppLocalizations.supportedLocales,
     locale: locale,
     home: Scaffold(body: Center(child: Builder(builder: (context) =>

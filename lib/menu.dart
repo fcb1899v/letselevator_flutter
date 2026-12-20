@@ -1,7 +1,7 @@
 // ===== MenuPage: main menu interface =====
 // State, initialization, menu navigation, saved settings, external links, UI layout
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vibration/vibration.dart';

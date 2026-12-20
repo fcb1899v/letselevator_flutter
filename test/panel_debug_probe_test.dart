@@ -1,7 +1,7 @@
 // The floor panel in all six languages, with the app's own fonts loaded.
 // The default test font draws every glyph a full em wide, so only the real fonts give device widths.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:letselevator/constant.dart';
@@ -38,7 +38,7 @@ void main() {
         (i) => i == oneFloorIndex);
 
       await tester.pumpWidget(MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale(lang),
         home: Scaffold(

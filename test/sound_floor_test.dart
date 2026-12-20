@@ -1,7 +1,7 @@
 // What the arrival announcement actually says, per language.
 // es and fr must not skip floor(): without it they speak a bare ordinal nothing on screen shows.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:letselevator/extension.dart';
 import 'package:letselevator/l10n/app_localizations.dart';
@@ -10,7 +10,7 @@ import 'package:letselevator/l10n/app_localizations.dart';
 Future<String> _spoken(WidgetTester tester, String lang, int floor, {bool isTop = false}) async {
   late String said;
   await tester.pumpWidget(MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
     supportedLocales: AppLocalizations.supportedLocales,
     locale: Locale(lang),
     home: Builder(builder: (context) {

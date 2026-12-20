@@ -1,7 +1,7 @@
 // Draws the real menu at small screen sizes and fails on any overflow.
 // The purchase tile sits in a three-tile row, which keeps the grid two rows tall; this keeps it fitting.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:letselevator/l10n/app_localizations.dart';
@@ -27,7 +27,7 @@ Future<void> _pumpMenu(WidgetTester tester, Size size, {required String price}) 
       planProvider.overrideWith(() => PlanNotifier(PlanState(priceString: price))),
     ],
     child: MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('en'),
       home: const MenuPage(isHome: true),
@@ -65,7 +65,7 @@ void main() {
           planProvider.overrideWith(() => PlanNotifier(const PlanState(priceString: "¥500"))),
         ],
         child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('en'),
           home: const MenuPage(isHome: true),

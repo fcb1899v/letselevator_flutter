@@ -1,7 +1,7 @@
 // Checks that the menu's links band stays clear of the row the home screen draws over the menu's bottom:
 // the ad banner and the round menu button when unpaid, the round button and the system inset when premium.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:letselevator/admob_banner.dart';
@@ -56,7 +56,7 @@ void main() {
             planProvider.overrideWith(() => PlanNotifier(PlanState(priceString: '¥500', isPremium: premium))),
           ],
           child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
             supportedLocales: AppLocalizations.supportedLocales,
             locale: const Locale('en'),
             home: Scaffold(

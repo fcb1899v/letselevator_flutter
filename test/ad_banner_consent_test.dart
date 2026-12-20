@@ -1,6 +1,6 @@
 // The banner starts the Mobile Ads SDK only after canRequestAds allows ads, and right before it loads.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

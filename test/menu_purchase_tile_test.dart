@@ -2,7 +2,7 @@
 // No pumpAndSettle: the spinner animates while initState's real IO is pending.
 
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:letselevator/constant.dart';
@@ -20,7 +20,7 @@ Future<void> pumpMenu(WidgetTester tester, String price) async {
       planProvider.overrideWith(() => PlanNotifier(PlanState(priceString: price))),
     ],
     child: MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('en'),
       home: const MenuPage(isHome: true),

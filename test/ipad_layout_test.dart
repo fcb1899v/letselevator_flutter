@@ -1,7 +1,7 @@
 // Draws the purchase surfaces at iPad Air 11-inch size in both orientations, failing on any overflow.
 // iPadOS ignores the portrait lock while multitasking; bundled fonts are loaded.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,7 +45,7 @@ Future<void> _pump(WidgetTester tester, Size size, Locale locale, String price, 
       // Stands in for the platform font, which tests cannot load.
       // Bold is the wider cut
       theme: ThemeData(fontFamily: "roboto", fontFamilyFallback: const ["notoJP", "notoSC", "bmDohyeon"]),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       supportedLocales: AppLocalizations.supportedLocales,
       locale: locale,
       home: home,
