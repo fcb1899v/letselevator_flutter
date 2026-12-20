@@ -2,6 +2,8 @@
 // State, initialization, elevator movement, door control, button handling, UI layout
 
 import 'dart:async';
+import 'ride_sounds.dart';
+import 'elevator_operation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vibration/vibration.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -39,22 +41,20 @@ class HomePage extends HookConsumerWidget {
 
     // --- Local State Variables ---
     // Elevator position and movement state
-    final counter = useState(1);
-    final departureFloor = useState(1); // Floor the current ride started from
-    final currentFloor = useState(1);
-    final nextFloor = useState(1);
-    final isMoving = useState(false);
-    final isEmergency = useState(false);
-    final isDoorState = useState(closedState); //[opened, closed, opening, closing]
-    final isPressedOperationButtons = useState([false, false, false]);  //open, close, alert
-    final isAboveSelectedList = useState(List.generate(max + 1, (_) => false));
-    final isUnderSelectedList = useState(List.generate(min * (-1) + 1, (_) => false));
-    final waitTime = useState(initialWaitTime);
-    final openTime = useState(carCallOpenTime);
 
     // --- Manager Instances ---
     // Audio and text-to-speech managers for sound effects
     final ttsManager = useMemoized(() => TtsManager(context: context));
+    final ride = useMemoized(() => RideAudio());
+    final revision = useState(0);
+    final car = useMemoized(() => PageOperation(min, max, 1, 1, false, ride));
+    useEffect(() {
+      return () {
+        car.disposeOperation();
+        ride.dispose();
+      };
+    }, [car]);
+    final chimes = useMemoized(() => AudioManager());
     final audioManager = useMemoized(() => AudioManager());
 
     // --- Widget Instances ---
@@ -157,10 +157,11 @@ class HomePage extends HookConsumerWidget {
     // Stop audio and TTS once the app is not visible; inactive (split screen, shade) keeps playing.
     // Called on the change itself: hidden and paused draw no frame, so an effect would not run
     useOnAppLifecycleStateChange((_, state) async {
+      if (context.mounted) car.visibility(!notVisibleStates.contains(state));
       if (!context.mounted || !notVisibleStates.contains(state)) return;
       // Separately, so a failure in one cannot leave the other playing
       try {
-        await audioManager.stopAudio();
+        await Future.wait([audioManager.stopAudio(), chimes.stopAudio()]);
       } catch (e) {
         'Error stopping audio: $e'.debugPrint();
       }
@@ -171,266 +172,78 @@ class HomePage extends HookConsumerWidget {
       }
     });
 
-    // --- Elevator Movement Logic ---
-    // Move elevator upward to target floor with speed calculation
-    counterUp() async {
-      if (!isMoving.value && isDoorState.value == closedState) {
-        await Future.delayed(Duration(seconds: waitTime.value)).then((_) async {
-          // The next floor may have changed during the wait, so the direction is checked again
-          if (!isMoving.value && isDoorState.value == closedState && counter.value < nextFloor.value) {
-            isMoving.value = true;
-            departureFloor.value = counter.value;
-            int count = 0;
-            if (context.mounted) await ttsManager.speakText(context.upFloor(), true);
-            // One floor per step, reading the next floor each time, so a changed destination is followed
-            while (isMoving.value && counter.value < nextFloor.value && counter.value < max) {
-              final i = counter.value + 1;
-              await Future.delayed(Duration(milliseconds: i.elevatorSpeed(count, nextFloor.value)));
-              if (!isMoving.value) return;
-              count++;
-              counter.value = (i == 0) ? 1 : i;
-            }
-            if (isMoving.value && (counter.value == nextFloor.value || counter.value == max)) {
-              if (context.mounted) ttsManager.speakText(context.openingSound(counter.value, isShimada, counter.value == floorNumbers.last), true);
-              counter.value.clearLowerFloor(isAboveSelectedList.value, isUnderSelectedList.value);
-              nextFloor.value = counter.value.upNextFloor(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
-              currentFloor.value = counter.value;
-              "currentFloor: ${currentFloor.value}, nextFloor: ${nextFloor.value}".debugPrint();
-              isMoving.value = false;
-              isEmergency.value = false;
-              audioManager.playEffectSound(asset: openSound, volume: 1.0);
-              isDoorState.value = openingState;
-              unawaited(PromoPrefs.incrementRideCount());
-              "isDoorState: ${isDoorState.value}".debugPrint();
-            }
-          }
-        });
-      }
-    }
 
-    // Move elevator downward to target floor with speed calculation
-    counterDown() async {
-      if (!isMoving.value && isDoorState.value == closedState) {
-        await Future.delayed(Duration(seconds: waitTime.value)).then((_) async {
-          // The next floor may have changed during the wait, so the direction is checked again
-          if (!isMoving.value && isDoorState.value == closedState && counter.value > nextFloor.value) {
-            isMoving.value = true;
-            departureFloor.value = counter.value;
-            int count = 0;
-            if (context.mounted) await ttsManager.speakText(context.downFloor(), true);
-            // One floor per step, reading the next floor each time, so a changed destination is followed
-            while (isMoving.value && counter.value > nextFloor.value && counter.value > min) {
-              final i = counter.value - 1;
-              await Future.delayed(Duration(milliseconds: i.elevatorSpeed(count, nextFloor.value)));
-              if (!isMoving.value) return;
-              count++;
-              counter.value = (i == 0) ? -1 : i;
-            }
-            if (isMoving.value && (counter.value == nextFloor.value || counter.value == min)) {
-              if (context.mounted) ttsManager.speakText(context.openingSound(counter.value, isShimada, counter.value == floorNumbers.last), true);
-              counter.value.clearUpperFloor(isAboveSelectedList.value, isUnderSelectedList.value);
-              nextFloor.value = counter.value.downNextFloor(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
-              currentFloor.value = counter.value;
-              "currentFloor: ${currentFloor.value}, nextFloor: ${nextFloor.value}".debugPrint();
-              isMoving.value = false;
-              isEmergency.value = false;
-              audioManager.playEffectSound(asset: openSound, volume: 1.0);
-              isDoorState.value = openingState;
-              unawaited(PromoPrefs.incrementRideCount());
-              "isDoorState: ${isDoorState.value}".debugPrint();
-            }
-          }
-        });
-      }
+    car.arrival = () {
+      unawaited(PromoPrefs.incrementRideCount());
+    };
+    car.redraw = () {
+      if (context.mounted) revision.value++;
+    };
+    car.interrupt = () {
+      unawaited(ttsManager.stopTts());
+      unawaited(chimes.stopAudio());
+    };
+    car.effect = (name) async {
+      final (asset, volume) = switch (name) {
+        'open' => (openSound, 1.0),
+        'close' => (closeSound, 1.0),
+        'call' => (callSound, 1.0),
+        'cancel' => (selectSound, 0.8),
+        _ => (selectSound, 0.8),
+      };
+      final player = name == 'select' || name == 'cancel' ? audioManager : chimes;
+      await player.playEffectSound(asset: asset, volume: volume);
+    };
+    car.speak = (key) async {
+      if (!context.mounted) return;
+      final sentence = switch (key) {
+        'openingSound' => context.openingSound(car.counter, isShimada, car.counter == floorNumbers.last),
+        'openDoor' => context.openDoor(),
+        'closeDoor' => context.closeDoor(),
+        'upFloor' => context.upFloor(),
+        'downFloor' => context.downFloor(),
+        'notStop' => context.notStop(),
+        'pushNumber' => context.pushNumber(),
+        'emergency' => context.emergency(),
+        'return1st' => context.return1st(),
+        _ => throw ArgumentError(key),
+      };
+      await ttsManager.speakText(sentence, true);
+    };
+    void buzz(bool enabled) {
+      if (enabled) Vibration.vibrate(duration: vibTime, amplitude: vibAmp);
     }
-
-    // --- Floor Selection Logic ---
-    // Handle floor button selection with validation and movement logic
-    floorSelected(int i, bool selectFlag) async {
-      // A ride will speak: start the shared TTS init now if the warm-up has not
+    Future<void> floorSelected(int i, bool selectFlag, {bool isHallCall = false, bool vibrate = true}) async {
+      buzz(vibrate);
       unawaited(ttsManager.ensureReady());
-      audioManager.playEffectSound(asset: selectSound, volume: 0.8);
-      Vibration.vibrate(duration: vibTime, amplitude: vibAmp);
-      if (!isEmergency.value) {
-        if (i == counter.value) {
-          if (context.mounted && !isMoving.value && i == nextFloor.value) ttsManager.speakText(context.pushNumber(), true);
-        } else if (!selectFlag) {
-          if (context.mounted) ttsManager.speakText(context.notStop(), true);
-        } else if (i.isBehindCar(counter: counter.value, nextFloor: nextFloor.value, departureFloor: departureFloor.value, isMoving: isMoving.value)) {
-          "Behind the car, not registered: $i".debugPrint();
-        } else if (!i.isSelected(up: isAboveSelectedList.value, down: isUnderSelectedList.value)) {
-          i.trueSelected(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
-          if (counter.value < i && i < nextFloor.value) nextFloor.value = i;
-          if (counter.value > i && i > nextFloor.value) nextFloor.value = i;
-          if (i.onlyTrue(up: isAboveSelectedList.value, down: isUnderSelectedList.value)) nextFloor.value = i;
-          "nextFloor: ${nextFloor.value}".debugPrint();
-          await Future.delayed(Duration(seconds: waitTime.value)).then((_) async {
-            if (!isMoving.value && !isEmergency.value && isDoorState.value == closedState) {
-              (counter.value < nextFloor.value) ? counterUp() :
-              (counter.value > nextFloor.value) ? counterDown() :
-              (context.mounted) ? ttsManager.speakText(context.pushNumber(), true): null;
-            }
-          });
-        }
-      }
+      await car.floorSelected(i, selectFlag, isHallCall: isHallCall);
     }
-
-    // Handle floor button deselection with next floor recalculation
-    // The next stop moves on to the nearest selected floor beyond it; a moving car with none keeps its stop
-    floorCanceled(int i) async {
-      audioManager.playEffectSound(asset: selectSound, volume: 0.8);
-      Vibration.vibrate(duration: vibTime, amplitude: vibAmp);
-      if (i.isSelected(up: isAboveSelectedList.value, down: isUnderSelectedList.value) && i != counter.value) {
-        if (i == nextFloor.value) {
-          final isUp = nextFloor.value > counter.value;
-          final next = i.nearestSelectedAhead(isUp: isUp, up: isAboveSelectedList.value, down: isUnderSelectedList.value);
-          // A moving car must still stop at a selected floor
-          if (next == null && isMoving.value) return;
-          i.falseSelected(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
-          // A stopped car with nothing ahead turns to a floor still selected behind it, or stays
-          nextFloor.value = next ?? counter.value.nearestSelectedAhead(isUp: !isUp, up: isAboveSelectedList.value, down: isUnderSelectedList.value) ?? counter.value;
-          if (next == null && nextFloor.value != counter.value) {
-            await Future.delayed(Duration(seconds: waitTime.value)).then((_) {
-              if (!isMoving.value && !isEmergency.value && isDoorState.value == closedState) {
-                (counter.value < nextFloor.value) ? counterUp() : (counter.value > nextFloor.value) ? counterDown() : null;
-              }
-            });
-          }
-        } else {
-          i.falseSelected(up: isAboveSelectedList.value, down: isUnderSelectedList.value);
-        }
-        "nextFloor: ${nextFloor.value}".debugPrint();
-      }
+    Future<void> floorCanceled(int i, {bool vibrate = true}) async {
+      buzz(vibrate);
+      car.floorCanceled(i);
+      car.refresh();
     }
-
-    // --- Door Control Logic ---
-    // Functions for managing elevator door states and operations
-
-    // Open elevator doors with state management and movement continuation
-    doorsOpening() async {
-      if (!isMoving.value && !isEmergency.value && isDoorState.value != openedState && isDoorState.value != openingState) {
-        if (context.mounted) ttsManager.speakText(context.openDoor(), true);
-        isDoorState.value = openingState;
-        "isDoorState: ${isDoorState.value}".debugPrint();
-        await Future.delayed(Duration(seconds: waitTime.value)).then((_) {
-          if (!isMoving.value && !isEmergency.value && isDoorState.value == openingState) {
-            isDoorState.value = openedState;
-            "isDoorState: ${isDoorState.value}".debugPrint();
-          }
-        });
-      }
+    void operationLongPressEnd(int i) {
+      car.opLamp[i] = false;
+      car.refresh();
     }
-
-    // Close elevator doors with state management and movement continuation
-    doorsClosing() async {
-      if (!isMoving.value && !isEmergency.value && isDoorState.value != closedState && isDoorState.value != closingState) {
-        await audioManager.playEffectSound(asset: closeSound, volume: 1.0);
-        if (context.mounted) await ttsManager.speakText(context.closeDoor(), true);
-        isDoorState.value = closingState;
-        "isDoorState: ${isDoorState.value}".debugPrint();
-        await Future.delayed(Duration(seconds: waitTime.value)).then((_) {
-          if (!isMoving.value && !isEmergency.value && isDoorState.value == closingState) {
-            isDoorState.value = closedState;
-            "isDoorState: ${isDoorState.value}".debugPrint();
-            (counter.value < nextFloor.value) ? counterUp():
-            (counter.value > nextFloor.value) ? counterDown():
-            (context.mounted) ? ttsManager.speakText(context.pushNumber(), true): null;
-          }
-        });
-      }
+    Future<void> pressedOpenAction(bool held, {bool vibrate = true}) async {
+      buzz(vibrate);
+      car.pressedOpenAction(held);
+      car.refresh();
     }
-
-    // --- Operation Button Logic ---
-    // Handle open button press with door opening logic
-    pressedOpenAction(bool isLongPressed) async {
-      if (!isPressedOperationButtons.value[0] && !isMoving.value) {
-        audioManager.playEffectSound(asset: selectSound, volume: 0.8);
-        Vibration.vibrate(duration: vibTime, amplitude: vibAmp);
-        if (!isMoving.value && !isEmergency.value) {
-          isPressedOperationButtons.value = isPressedOperationButtons.value.setOperationButtonLamp(true, 0);
-          Future.delayed(const Duration(milliseconds: operationTime)).then((_) {
-            if (!isLongPressed) isPressedOperationButtons.value = isPressedOperationButtons.value.setOperationButtonLamp(false, 0);
-            doorsOpening();
-          });
-        }
-      }
+    Future<void> pressedCloseAction(bool held, {bool vibrate = true}) async {
+      buzz(vibrate);
+      car.pressedCloseAction(held);
+      car.refresh();
     }
-
-    // Handle close button press with door closing logic
-    pressedCloseAction(bool isLongPressed) async {
-      if (!isPressedOperationButtons.value[1]) {
-        audioManager.playEffectSound(asset: selectSound, volume: 0.8);
-        Vibration.vibrate(duration: vibTime, amplitude: vibAmp);
-        if (!isMoving.value && !isEmergency.value) {
-          isPressedOperationButtons.value = isPressedOperationButtons.value.setOperationButtonLamp(true, 1);
-          if (!isMoving.value && !isEmergency.value) {
-            Future.delayed(const Duration(milliseconds: operationTime)).then((_) {
-              if (!isLongPressed) isPressedOperationButtons.value = isPressedOperationButtons.value.setOperationButtonLamp(false, 1);
-              doorsClosing();
-            });
-          }
-        }
-      }
+    Future<void> pressedAlertAction(bool held, {bool vibrate = true}) async {
+      buzz(vibrate);
+      car.pressedAlertAction(held);
+      car.refresh();
     }
-
-    // Handle alert button press with emergency logic and return to first floor
-    pressedAlertAction(bool isLongPressed) async {
-      isPressedOperationButtons.value = isPressedOperationButtons.value.setOperationButtonLamp(true, 2);
-      audioManager.playEffectSound(asset: selectSound, volume: 0.8);
-      Vibration.vibrate(duration: vibTime, amplitude: vibAmp);
-      Future.delayed(const Duration(milliseconds: operationTime)).then((_) async {
-        if (isLongPressed) {
-          if (isMoving.value && !isEmergency.value && ((currentFloor.value - counter.value).abs() > 5) && ((nextFloor.value - counter.value).abs() > 5)) {
-            isEmergency.value = true;
-            isMoving.value = false;
-            await audioManager.playEffectSound(asset: callSound, volume: 1.0);
-            await Future.delayed(Duration(seconds: waitTime.value)).then((_) {
-              if (context.mounted) ttsManager.speakText(context.emergency(), true);
-              nextFloor.value = counter.value;
-              counter.value.clearLowerFloor(isAboveSelectedList.value, isUnderSelectedList.value);
-              counter.value.clearUpperFloor(isAboveSelectedList.value, isUnderSelectedList.value);
-            });
-            await Future.delayed(const Duration(seconds: emergencyWaitTime)).then((_) async {
-              if (context.mounted) ttsManager.speakText(context.return1st(), true);
-            });
-            await Future.delayed(Duration(seconds: waitTime.value)).then((_) async {
-              if (counter.value != 1) {
-                nextFloor.value = 1;
-                "nextFloor: ${nextFloor.value}".debugPrint();
-                (counter.value < nextFloor.value) ? counterUp() : counterDown();
-              } else {
-                // Already at 1F: no arrival will clear the emergency or move the start floor, so do both here
-                currentFloor.value = counter.value;
-                isEmergency.value = false;
-                if (context.mounted) ttsManager.speakText(context.openDoor(), true);
-                isDoorState.value = openingState;
-                "isDoorState: ${isDoorState.value}".debugPrint();
-              }
-            });
-          }
-        } else {
-          isPressedOperationButtons.value = isPressedOperationButtons.value.setOperationButtonLamp(false, 2);
-        }
-      });
-    }
-
-    // --- Door State Management ---
-    // Automatic door state transitions and timing management
-    useEffect(() {
-      if (isDoorState.value == openingState) {
-        Future.delayed(Duration(seconds: waitTime.value)).then((_) {
-          isDoorState.value = openedState;
-          "isDoorState: ${isDoorState.value}".debugPrint();
-          if (!isMoving.value && !isEmergency.value && isDoorState.value == openedState) {
-            Future.delayed(Duration(seconds: openTime.value)).then((_) async => doorsClosing());
-          }
-        });
-      } else if (isDoorState.value == closingState) {
-        doorsClosing();
-      }
-      return null;
-    }, [isDoorState.value]);
-
+    final above = List.generate(max + 1, car.selected.contains);
+    final below = List.generate(1 - min, (i) => car.selected.contains(-i));
     // --- UI Layout ---
     // Main elevator interface layout with responsive design
     return Scaffold(
@@ -460,8 +273,8 @@ class HomePage extends HookConsumerWidget {
                     if (isShimada) home.displayShimadaLogo(),
                     Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        home.displayArrow(counter.value.arrowImage(isMoving.value, nextFloor.value, buttonStyle)),
-                        home.displayNumber(counter.value),
+                        home.displayArrow(car.counter.arrowImage(car.isMoving, car.nextFloor, buttonStyle)),
+                        home.displayNumber(car.counter),
                       ]
                     )
                   ],
@@ -474,24 +287,21 @@ class HomePage extends HookConsumerWidget {
                   GestureDetector(
                     onTap: () => pressedOpenAction(false),
                     onLongPress: () => pressedOpenAction(true),
-                    onLongPressStart: (_) => isPressedOperationButtons.value = isPressedOperationButtons.value.setOperationButtonLamp(!isMoving.value && !isEmergency.value, 0),
-                    onLongPressEnd:(_) => isPressedOperationButtons.value = isPressedOperationButtons.value.setOperationButtonLamp(false, 0),
-                    child: home.operationButton(isShimada.operateBackGround(isPressedOperationButtons.value, buttonStyle)[0])
+                    onLongPressEnd: (_) => operationLongPressEnd(0),
+                    child: home.operationButton(isShimada.operateBackGround(car.opLamp, buttonStyle)[0])
                   ),
                   GestureDetector(
                     onTap: () => pressedCloseAction(false),
                     onLongPress: () => pressedCloseAction(true),
-                    onLongPressStart: (_) => isPressedOperationButtons.value = isPressedOperationButtons.value.setOperationButtonLamp(!isMoving.value && !isEmergency.value, 1),
-                    onLongPressEnd:(_) => isPressedOperationButtons.value = isPressedOperationButtons.value.setOperationButtonLamp(false, 1),
-                    child: home.operationButton(isShimada.operateBackGround(isPressedOperationButtons.value, buttonStyle)[1])
+                    onLongPressEnd: (_) => operationLongPressEnd(1),
+                    child: home.operationButton(isShimada.operateBackGround(car.opLamp, buttonStyle)[1])
                   ),
                   SizedBox(width: context.operationButtonSize()),
                   GestureDetector(
                     onTap: () => pressedAlertAction(false),
                     onLongPress: () => pressedAlertAction(true),
-                    onLongPressStart: (_) => isPressedOperationButtons.value = isPressedOperationButtons.value.setOperationButtonLamp(!isEmergency.value, 2),
-                    onLongPressEnd:(_) => isPressedOperationButtons.value = isPressedOperationButtons.value.setOperationButtonLamp(false, 2),
-                    child: home.operationButton(isShimada.operateBackGround(isPressedOperationButtons.value, buttonStyle)[2]),
+                    onLongPressEnd: (_) => operationLongPressEnd(2),
+                    child: home.operationButton(isShimada.operateBackGround(car.opLamp, buttonStyle)[2]),
                   ),
                 ],
               ),
@@ -516,8 +326,8 @@ class HomePage extends HookConsumerWidget {
                                 shimada: isShimada,
                                 row: row.key,
                                 col: col.key,
-                                up: isAboveSelectedList.value,
-                                down: isUnderSelectedList.value,
+                                up: above,
+                                down: below,
                                 style: buttonStyle,
                                 shape: buttonShape,
                               ),
@@ -525,8 +335,8 @@ class HomePage extends HookConsumerWidget {
                               number: isShimada ? "": col.value.buttonNumber(col.value == floorNumbers.last),
                               fontSize: context.buttonNumberFontSize(),
                               color: col.value.floorButtonNumberColor(
-                                up: isAboveSelectedList.value,
-                                down: isUnderSelectedList.value,
+                                up: above,
+                                down: below,
                                 style: buttonStyle,
                                 shape: buttonShape,
                               ),

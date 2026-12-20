@@ -8,6 +8,7 @@ import 'extension.dart';
 // ===== TtsManager: multi-language text-to-speech for the app =====
 
 class TtsManager {
+  int _stopGeneration = 0;
   final BuildContext context;
   TtsManager({required this.context});
 
@@ -97,13 +98,14 @@ class TtsManager {
   /// Speak text if sound is on, once TTS is ready
   Future<void> speakText(String text, bool isSoundOn) async {
     if (isSoundOn) {
+      final generation = _stopGeneration;
       final wait = _isInitDone ? null: (Stopwatch()..start());
       if (!await ensureReady().timeout(initWait, onTimeout: () => false)) {
         "TTS not ready after ${wait?.elapsedMilliseconds} ms: skipped $text".debugPrint();
         return;
       }
       if (wait != null) "TTS waited ${wait.elapsedMilliseconds} ms for init: $text".debugPrint();
-      await _speak(text);
+      if (generation == _stopGeneration) await _speak(text);
     }
   }
 
@@ -118,7 +120,9 @@ class TtsManager {
   /// Every speech ends here: a new one starts only while the app is visible
   Future<void> _speak(String text) async {
     if (!_isVisible(text)) return;
+    final generation = _stopGeneration;
     await flutterTts.stop();
+    if (generation != _stopGeneration) return;
     // The app may have been hidden while the previous speech stopped
     if (!_isVisible(text)) return;
     await flutterTts.speak(text);
@@ -127,6 +131,7 @@ class TtsManager {
 
   /// Stop TTS
   Future<void> stopTts() async {
+    _stopGeneration++;
     await flutterTts.stop();
     "Stop TTS".debugPrint();
   }

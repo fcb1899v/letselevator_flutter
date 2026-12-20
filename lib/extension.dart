@@ -258,15 +258,6 @@ extension IntExt on int {
       (isMoving && this > nextFloor) ? "${assetsCommon}down${buttonStyle + 1}.png":
       transpImage;
 
-  // --- Elevator Movement Logic ---
-  // Speed calculation based on distance and operation count
-  int elevatorSpeed(int count, int nextFloor) {
-    int l = (this - nextFloor).abs();
-    return (count < 2 || l < 2) ? 2000:
-    (count < 5 || l < 5) ? 1000:
-    (count < 10 || l < 10) ? 500:
-    (count < 20 || l < 20) ? 250: 100;
-  }
 
   // --- Button State Management ---
   // Floor button number display with special symbols
@@ -301,116 +292,6 @@ extension IntExt on int {
   }) => (style != 0) ? blackColor:
     isSelected(up: up, down: down).floorButtonNumberColor(shape);
 
-  // --- Floor Selection Management ---
-  // Clear all floors above current position
-  void clearUpperFloor(List<bool> isAboveSelectedList, isUnderSelectedList) {
-    for (int j = max; j > this - 1; j--) {
-      if (j > 0) isAboveSelectedList[j] = false;
-      if (j < 0) isUnderSelectedList[j * (-1)] = false;
-    }
-  }
-  // Clear all floors below current position
-  void clearLowerFloor(List<bool> isAboveSelectedList, isUnderSelectedList) {
-    for (int j = min; j < this + 1; j++) {
-      if (j > 0) isAboveSelectedList[j] = false;
-      if (j < 0) isUnderSelectedList[j * (-1)] = false;
-    }
-  }
-
-  // --- Direction of Travel ---
-  // Whether this floor lies behind the car; a car with nothing to do has no direction, and while it waits on arrival the ride's start gives it
-  bool isBehindCar({
-    required int counter,
-    required int nextFloor,
-    required int departureFloor,
-    required bool isMoving,
-  }) {
-    if (!isMoving && counter == nextFloor) return false;
-    final isUp = (counter != nextFloor) ? nextFloor > counter : counter > departureFloor;
-    return isUp ? this < counter : this > counter;
-  }
-  // The nearest selected floor beyond this one in the direction of travel, or null when there is none
-  int? nearestSelectedAhead({
-    required bool isUp,
-    required List<bool> up,
-    required List<bool> down,
-  }) {
-    for (int k = isUp ? this + 1 : this - 1; isUp ? k <= max : k >= min; k += isUp ? 1 : -1) {
-      if (k != 0 && k.isSelected(up: up, down: down)) return k;
-    }
-    return null;
-  }
-
-  // --- Next Floor Calculation ---
-  // Calculate next floor when moving upward
-  int upNextFloor({
-    required List<bool> up,
-    required List<bool> down,
-  }) {
-    int nextFloor = max;
-    for (int k = this + 1; k < max + 1; k++) {
-      bool isSelected = k.isSelected(up: up, down: down);
-      if (k < nextFloor && isSelected) nextFloor = k;
-    }
-    if (nextFloor == max) {
-      bool isMaxSelected = max.isSelected(up: up, down: down);
-      if (isMaxSelected) {
-        nextFloor = max;
-      } else {
-        nextFloor = min;
-        bool isMinSelected = min.isSelected(up: up, down: down);
-        for (int k = min; k < this; k++) {
-          bool isSelected = k.isSelected(up: up, down: down);
-          if (k > nextFloor && isSelected) nextFloor = k;
-        }
-        if (isMinSelected) nextFloor = min;
-      }
-    }
-    bool allFalse = true;
-    for (int k = 0; k < up.length; k++) {
-      if (up[k]) allFalse = false;
-    }
-    for (int k = 0; k < down.length; k++) {
-      if (down[k]) allFalse = false;
-    }
-    if (allFalse) nextFloor = this;
-    return nextFloor;
-  }
-  // Calculate next floor when moving downward
-  int downNextFloor({
-    required List<bool> up,
-    required List<bool> down,
-  }) {
-    int nextFloor = min;
-    for (int k = min; k < this; k++) {
-      bool isSelected = k.isSelected(up: up, down: down);
-      if (k > nextFloor && isSelected) nextFloor = k;
-    }
-    if (nextFloor == min) {
-      bool isMinSelected = min.isSelected(up: up, down: down);
-      if (isMinSelected) {
-        nextFloor = min;
-      } else {
-        nextFloor = max;
-        bool isMaxSelected = max.isSelected(up: up, down: down);
-        for (int k = max; k > this; k--) {
-          bool isSelected = k.isSelected(up: up, down: down);
-          if (k < nextFloor && isSelected) nextFloor = k;
-        }
-        if (isMaxSelected) nextFloor = max;
-      }
-    }
-    bool allFalse = true;
-    for (int k = 0; k < up.length; k++) {
-      if (up[k]) allFalse = false;
-    }
-    for (int k = 0; k < down.length; k++) {
-      if (down[k]) allFalse = false;
-    }
-    if (allFalse) nextFloor = this;
-    return nextFloor;
-  }
-
   // --- Button State Control ---
   // Set button as selected (true)
   void trueSelected({
@@ -428,31 +309,6 @@ extension IntExt on int {
   }) {
     if (this > 0) up[this] = false;
     if (this < 0) down[this * (-1)] = false;
-  }
-  // Check if this is the only selected button
-  bool onlyTrue({
-    required List<bool> up,
-    required List<bool> down,
-  }) {
-    bool listFlag = false;
-    if (isSelected(up: up, down: down)) listFlag = true;
-    if (this > 0) {
-      for (int k = 0; k < up.length; k++) {
-        if (k != this && up[k]) listFlag = false;
-      }
-      for (int k = 0; k < down.length; k++) {
-        if (down[k]) listFlag = false;
-      }
-    }
-    if (this < 0) {
-      for (int k = 0; k < down.length; k++) {
-        if (k != this * (-1) && down[k]) listFlag = false;
-      }
-      for (int k = 0; k < up.length; k++) {
-        if (up[k]) listFlag = false;
-      }
-    }
-    return listFlag;
   }
 
   // --- 1000 Button Challenge Layout ---

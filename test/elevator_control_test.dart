@@ -8,7 +8,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:letselevator/audio_manager.dart';
-import 'package:letselevator/extension.dart';
+import 'package:letselevator/ride_sounds.dart';
+import 'package:letselevator/operation_rules.dart';
 import 'package:letselevator/homepage.dart';
 import 'package:letselevator/l10n/app_localizations.dart';
 import 'package:letselevator/plan_provider.dart';
@@ -16,6 +17,13 @@ import 'package:letselevator/purchase_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _tts = MethodChannel("flutter_tts");
+
+final _rideEvents = <RideCue>[];
+
+class _TestSounds extends RideSounds {
+  @override
+  void play(RideCue cue) => _rideEvents.add(cue);
+}
 
 /// A player that starts and ends at once
 class _QuietPlayer extends Fake implements AudioPlayer {
@@ -98,6 +106,8 @@ void main() {
       if (call.method == "speak") spoken.add("${call.arguments}");
       return call.method == "getVoices" ? <Object>[] : 1;
     });
+    _rideEvents.clear();
+    RideAudio.createSounds = _TestSounds.new;
     AudioManager.createPlayer = _QuietPlayer.new;
     SharedPreferences.setMockInitialValues({});
     PurchaseManager.resetPrice();
@@ -114,6 +124,7 @@ void main() {
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_tts, null);
     PurchaseManager.resetPrice();
+    RideAudio.createSounds = RideSounds.new;
     AudioManager.createPlayer = AudioPlayer.new;
   });
 
@@ -154,14 +165,11 @@ void main() {
       expect(2.isBehindCar(counter: 5, nextFloor: 8, departureFloor: 1, isMoving: false), isTrue);
     });
     test("the nearest selected floor ahead skips floor 0 and stops at none", () {
-      final up = List.generate(164, (_) => false);
-      final down = List.generate(13, (_) => false);
-      up[7] = true;
-      down[2] = true;
-      expect(4.nearestSelectedAhead(isUp: true, up: up, down: down), 7);
-      expect(7.nearestSelectedAhead(isUp: true, up: up, down: down), isNull);
-      expect(4.nearestSelectedAhead(isUp: false, up: up, down: down), -2);
-      expect((-2).nearestSelectedAhead(isUp: false, up: up, down: down), isNull);
+      final selected = {7, -2};
+      expect(4.nearestSelectedAhead(true, selected, -12, 163), 7);
+      expect(7.nearestSelectedAhead(true, selected, -12, 163), isNull);
+      expect(4.nearestSelectedAhead(false, selected, -12, 163), -2);
+      expect((-2).nearestSelectedAhead(false, selected, -12, 163), isNull);
     });
   });
 
@@ -169,6 +177,8 @@ void main() {
     await openHome(tester);
     await tester.tap(_floorButton("3"));
     expect(await _waitDisplay(tester, "3"), isTrue);
+    expect(count("Doors opening"), 0);
+    await _pumpFor(tester, const Duration(milliseconds: 2100));
     expect(count("Doors opening"), 1, reason: "the arrival announcement");
     var waited = Duration.zero;
     while (count("Doors closing") == 0 && waited < const Duration(seconds: 20)) {
@@ -179,6 +189,9 @@ void main() {
     expect(waited, greaterThan(const Duration(milliseconds: 4500)));
     expect(waited, lessThan(const Duration(milliseconds: 7000)));
     await _pumpFor(tester, const Duration(seconds: 10));
+    expect(_rideEvents, containsAllInOrder([
+      RideCue.start, RideCue.one, RideCue.landing, RideCue.open, RideCue.close,
+    ]));
   });
 
   testWidgets("a floor behind the rising car does not light; one ahead does", (tester) async {
@@ -209,7 +222,7 @@ void main() {
     expect(await _waitDisplay(tester, "3"), isTrue);
     expect(_lamp(tester, "4"), unlit, reason: "the stop was cancelled");
     expect(await _waitDisplay(tester, "7"), isTrue, reason: "the car goes on to 7F");
-    await tester.pump(const Duration(milliseconds: 10));
+    await _pumpFor(tester, const Duration(milliseconds: 2100));
     expect(count("Doors opening"), 1, reason: "no stop at 4F on the way");
     await _pumpFor(tester, const Duration(seconds: 15));
   });
@@ -292,6 +305,7 @@ void main() {
     expect(await _waitDisplay(tester, "2"), isTrue);
     await tester.tap(_floorButton("3"));
     expect(await _waitDisplay(tester, "3"), isTrue, reason: "the nearer stop is taken");
+    await _pumpFor(tester, const Duration(milliseconds: 2100));
     // The next ride starts while the first ride's steps toward 8F would still be due
     await tester.tap(_floorButton("6"));
     await _pumpFor(tester, const Duration(milliseconds: 500));

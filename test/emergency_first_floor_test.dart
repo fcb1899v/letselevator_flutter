@@ -109,6 +109,7 @@ void main() {
     // Down to B12 first, so that the next ride passes 1F with both ends more than 5 floors away
     await tester.tap(_floorButton("B12"));
     expect(await _waitDisplay(tester, "B12"), isTrue, reason: "the car reaches B12");
+    await _pumpFor(tester, const Duration(milliseconds: 2100));
     await tester.tap(_floorButton("7"));
     expect(await _waitDisplay(tester, "B1"), isTrue, reason: "the car rises to B1");
 

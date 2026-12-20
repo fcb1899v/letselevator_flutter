@@ -1,6 +1,5 @@
 // A floor button selects on touch, without waiting out the double-tap window, and a double tap still cancels.
 
-import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -43,19 +42,16 @@ String _lampOf(WidgetTester tester, String label) {
   return tester.widgetList<Image>(images).map((w) => (w.image as AssetImage).assetName).join(",");
 }
 
-/// Runs [body] and returns what it printed
-Future<List<String>> _printsOf(Future<void> Function() body) async {
-  final lines = <String>[];
-  await runZoned(body, zoneSpecification: ZoneSpecification(print: (_, _, _, line) => lines.add(line)));
-  return lines;
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  final spoken = <String>[];
   setUp(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_tts, (call) async =>
-      call.method == "getVoices" ? <Object>[] : 1);
+    spoken.clear();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(_tts, (call) async {
+      if (call.method == "speak") spoken.add("${call.arguments}");
+      return call.method == "getVoices" ? <Object>[] : 1;
+    });
     AudioManager.createPlayer = _QuietPlayer.new;
     SharedPreferences.setMockInitialValues({});
     PurchaseManager.resetPrice();
@@ -74,6 +70,13 @@ void main() {
     PurchaseManager.resetPrice();
     AudioManager.createPlayer = AudioPlayer.new;
   });
+
+  /// Only the selected sixth floor should announce an arrival.
+  void expectSixthFloor() {
+    final arrivals = spoken.where((line) => line.contains("Doors opening"));
+    expect(arrivals, hasLength(1));
+    expect(arrivals.single, startsWith("6th "));
+  }
 
   /// Lets the ride and the doors run out, so no timer is left when the test ends
   Future<void> finish(WidgetTester tester) async {
@@ -100,13 +103,14 @@ void main() {
 
   testWidgets("a touch selects the floor at once, before the double-tap window ends", (tester) async {
     await pumpHome(tester);
-    final lines = await _printsOf(() async {
-      final touch = await tester.startGesture(tester.getCenter(_floorButton("6")));
-      await tester.pump(const Duration(milliseconds: 10));
-      await touch.up();
-    });
-    expect(lines, contains("nextFloor: 6"), reason: "selected 10 ms after the touch, well inside the 300 ms double-tap window");
+    spoken.clear();
+    final unlit = _lampOf(tester, "6");
+    final touch = await tester.startGesture(tester.getCenter(_floorButton("6")));
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(_lampOf(tester, "6"), isNot(unlit), reason: "lit within 10 ms");
+    await touch.up();
     await finish(tester);
+    expectSixthFloor();
   });
 
   testWidgets("a double tap cancels a selected floor that is not the next stop", (tester) async {
@@ -116,21 +120,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     final lit = _lampOf(tester, "7");
     expect(lit, isNot(unlit), reason: "7 is lit once selected");
+    final sixthOff = _lampOf(tester, "6");
     await tester.tap(_floorButton("6"));
     await tester.pump(const Duration(milliseconds: 500));
-    final lines = await _printsOf(() async {
-      await tester.tap(_floorButton("7"));
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(_floorButton("7"));
-      await tester.pump(const Duration(milliseconds: 500));
-    });
-    // Each touch selects first (no change, 7 is already selected), then the double tap cancels 7 and 6 stays next
-    expect(lines.where((l) => l == "nextFloor: 6").length, 1, reason: "floorCanceled logged once for the double tap");
-    // The lamps are redrawn when the car moves on, so let it pass a floor
-    await tester.pump(const Duration(seconds: 10));
-    expect(_lampOf(tester, "7"), unlit, reason: "7 is unlit again after the double tap");
-    expect(_lampOf(tester, "6"), isNot(unlit), reason: "6 stays selected");
+    final sixthOn = _lampOf(tester, "6");
+    expect(sixthOn, isNot(sixthOff));
+    spoken.clear();
+    await tester.tap(_floorButton("7"));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(_floorButton("7"));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(_lampOf(tester, "7"), unlit);
+    expect(_lampOf(tester, "6"), sixthOn);
     await finish(tester);
+    expectSixthFloor();
   });
 
   testWidgets("a screen reader can still activate a floor button", (tester) async {
@@ -138,12 +141,13 @@ void main() {
     await pumpHome(tester);
     final node = tester.getSemantics(find.descendant(of: _floorButton("6"), matching: find.byType(Image)).first);
     expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue, reason: "the tap action a screen reader's double tap uses");
-    final lines = await _printsOf(() async {
-      tester.semantics.tap(find.semantics.byLabel("6"));
-      await tester.pump(const Duration(milliseconds: 10));
-    });
-    expect(lines, contains("nextFloor: 6"));
+    spoken.clear();
+    final unlit = _lampOf(tester, "6");
+    tester.semantics.tap(find.semantics.byLabel("6"));
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(_lampOf(tester, "6"), isNot(unlit), reason: "lit within 10 ms");
     handle.dispose();
     await finish(tester);
+    expectSixthFloor();
   });
 }
